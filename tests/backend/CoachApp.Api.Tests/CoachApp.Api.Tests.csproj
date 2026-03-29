@@ -5,6 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\apps\api\shared\CoachApp.Infrastructure\CoachApp.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\apps\api\modules\CoachApp.Modules.Analytics\CoachApp.Modules.Analytics.csproj" />
+    <ProjectReference Include="..\..\..\apps\api\modules\CoachApp.Modules.Planning\CoachApp.Modules.Planning.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentAssertions" Version="8.3.0" />

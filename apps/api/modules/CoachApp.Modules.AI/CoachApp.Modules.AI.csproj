@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="..\CoachApp.Modules.Analytics\CoachApp.Modules.Analytics.csproj" />
     <ProjectReference Include="..\..\shared\CoachApp.SharedKernel\CoachApp.SharedKernel.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="12.5.0" />
   </ItemGroup>
 </Project>
