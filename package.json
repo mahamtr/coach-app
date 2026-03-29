@@ -1,0 +1,13 @@
+{
+  "name": "coach-app",
+  "private": true,
+  "scripts": {
+    "stack:up": "docker compose up --build -d",
+    "stack:down": "docker compose down",
+    "e2e:install": "playwright install --with-deps chromium",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.2"
+  }
+}

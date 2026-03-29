@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: coachapp-postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-coachapp}
+      POSTGRES_USER: ${POSTGRES_USER:-coachapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-coachapp}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-coachapp} -d ${POSTGRES_DB:-coachapp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-18T16-25-55Z
+    container_name: coachapp-minio
+    command: server /data --console-address ":9001"
+    env_file:
+      - .env
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+
+  minio-bootstrap:
+    image: minio/mc:RELEASE.2025-03-12T17-29-24Z
+    container_name: coachapp-minio-bootstrap
+    depends_on:
+      - minio
+    env_file:
+      - .env
+    entrypoint: >
+      /bin/sh -c "
+      until /usr/bin/mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin}; do sleep 1; done &&
+      /usr/bin/mc mb --ignore-existing local/${MINIO_BUCKET:-coachapp-raw}
+      "
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/CoachApp.Api/Dockerfile
+    container_name: coachapp-api
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB:-coachapp};Username=${POSTGRES_USER:-coachapp};Password=${POSTGRES_PASSWORD:-coachapp};Maximum Pool Size=${POSTGRES_MAX_POOL_SIZE:-20}
+      Minio__Endpoint: minio:9000
+      Minio__AccessKey: ${MINIO_ROOT_USER:-minioadmin}
+      Minio__SecretKey: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      Minio__Bucket: ${MINIO_BUCKET:-coachapp-raw}
+      OpenAI__ApiKey: ${OPENAI_API_KEY:-}
+      OpenAI__Model: ${OPENAI_MODEL:-gpt-5.2}
+      Garmin__ClientId: ${GARMIN_CLIENT_ID:-}
+      Garmin__ClientSecret: ${GARMIN_CLIENT_SECRET:-}
+      Garmin__RedirectUri: ${GARMIN_REDIRECT_URI:-http://localhost:8080/api/connectors/garmin/callback}
+      Garmin__WebhookSecret: ${GARMIN_WEBHOOK_SECRET:-}
+      Seed__Enabled: ${SEED_DEMO_DATA:-true}
+      Seed__ResetDatabaseOnStartup: ${SEED_RESET_DATABASE:-false}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-bootstrap:
+        condition: service_completed_successfully
+
+  ui:
+    build:
+      context: .
+      dockerfile: apps/ui/Dockerfile
+    container_name: coachapp-ui
+    env_file:
+      - .env
+    environment:
+      EXPO_NO_DOTENV: 1
+      EXPO_PUBLIC_API_BASE_URL: http://localhost:${API_PORT:-8080}
+      CI: "0"
+    command: npm run start -- --host lan --port 8081
+    ports:
+      - "${UI_PORT:-18081}:8081"
+    volumes:
+      - ./apps/ui:/app
+      - /app/node_modules
+    stdin_open: true
+    tty: true
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:
+  minio-data:

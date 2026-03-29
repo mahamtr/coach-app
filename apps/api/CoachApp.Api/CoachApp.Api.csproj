@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\shared\CoachApp.Infrastructure\CoachApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.AI\CoachApp.Modules.AI.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.Activities\CoachApp.Modules.Activities.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.Analytics\CoachApp.Modules.Analytics.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.Connectors\CoachApp.Modules.Connectors.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.Identity\CoachApp.Modules.Identity.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.Planning\CoachApp.Modules.Planning.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.Publishing\CoachApp.Modules.Publishing.csproj" />
+    <ProjectReference Include="..\modules\CoachApp.Modules.Wellness\CoachApp.Modules.Wellness.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.8.18" />
+    <PackageReference Include="Hangfire.PostgreSql" Version="1.20.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" PrivateAssets="all" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.8.11" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
+  </ItemGroup>
+</Project>

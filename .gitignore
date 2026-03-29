@@ -1,0 +1,33 @@
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# JavaScript and Expo
+node_modules/
+**/node_modules/
+.expo/
+**/.expo/
+web-build/
+apps/ui/web-build/
+dist/
+coverage/
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Test and tooling artifacts
+test-results/
+playwright-report/
+*.log
+
+# Local infrastructure data
+infrastructure/data/

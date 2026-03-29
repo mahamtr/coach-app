@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\CoachApp.SharedKernel\CoachApp.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.AI\CoachApp.Modules.AI.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Activities\CoachApp.Modules.Activities.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Analytics\CoachApp.Modules.Analytics.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Connectors\CoachApp.Modules.Connectors.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Identity\CoachApp.Modules.Identity.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Planning\CoachApp.Modules.Planning.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Publishing\CoachApp.Modules.Publishing.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Wellness\CoachApp.Modules.Wellness.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+  </ItemGroup>
+</Project>

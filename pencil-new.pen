@@ -1,0 +1,2096 @@
+{
+  "version": "2.9",
+  "children": [
+    {
+      "type": "frame",
+      "id": "bi8Au",
+      "x": 0,
+      "y": 0,
+      "name": "Coach App Mobile Board",
+      "width": 2700,
+      "height": 1200,
+      "fill": "#000000",
+      "gap": 48,
+      "padding": 48,
+      "children": [
+        {
+          "type": "frame",
+          "id": "OC4uB",
+          "name": "Component Library",
+          "width": 320,
+          "layout": "vertical",
+          "gap": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "l5MrP",
+              "name": "libTitle",
+              "fill": "$color-text",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Coach App UI Kit",
+              "fontFamily": "$font-primary",
+              "fontSize": 24,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "kAQV4",
+              "name": "libNote",
+              "fill": "$color-text-muted",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Gluestack-friendly mobile primitives for iOS and Android.",
+              "fontFamily": "$font-secondary",
+              "fontSize": 13,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "HO7ht",
+              "name": "MetricCard",
+              "reusable": true,
+              "width": "fill_container",
+              "fill": "$color-card",
+              "cornerRadius": 22,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KAWZf",
+                  "name": "metricTop",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "85bbJ",
+                      "name": "metricIconWrap",
+                      "width": 40,
+                      "height": 40,
+                      "fill": "$color-accent-soft",
+                      "cornerRadius": 20,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "oPPHH",
+                          "name": "metricIcon",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "activity",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "nfk6j",
+                      "name": "metricLabel",
+                      "fill": "$color-text-muted",
+                      "content": "Weekly Load",
+                      "fontFamily": "$font-secondary",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "cfouJ",
+                  "name": "metricValue",
+                  "fill": "$color-text",
+                  "content": "486",
+                  "fontFamily": "$font-primary",
+                  "fontSize": 32,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "ZV5Qh",
+                  "name": "metricDelta",
+                  "fill": "$color-accent",
+                  "content": "+8% vs last block",
+                  "fontFamily": "$font-secondary",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TbJSx",
+              "name": "InsightCard",
+              "reusable": true,
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$color-accent-2",
+                    "position": 0
+                  },
+                  {
+                    "color": "$color-accent",
+                    "position": 1
+                  }
+                ]
+              },
+              "cornerRadius": 22,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "EhQeC",
+                  "name": "insightEyebrow",
+                  "fill": "#D8E6DD",
+                  "content": "AI WEEKLY PLAN",
+                  "fontFamily": "$font-secondary",
+                  "fontSize": 11,
+                  "fontWeight": "600",
+                  "letterSpacing": 0.4
+                },
+                {
+                  "type": "text",
+                  "id": "USwYM",
+                  "name": "insightTitle",
+                  "fill": "#FFFFFF",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Shift Thursday to endurance to protect weekend long run.",
+                  "fontFamily": "$font-primary",
+                  "fontSize": 20,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "vsYyi",
+                  "name": "insightMeta",
+                  "fill": "#E6F0E9",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Built from load, sleep, soreness, availability, and Garmin sync state.",
+                  "fontFamily": "$font-secondary",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "aQr1z",
+              "name": "WorkoutRow",
+              "reusable": true,
+              "width": "fill_container",
+              "fill": "$color-card",
+              "cornerRadius": 18,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "$color-border"
+              },
+              "gap": 12,
+              "padding": 16,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "pxnux",
+                  "name": "workoutLeft",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "PoTiA",
+                      "name": "workoutBadge",
+                      "width": 42,
+                      "height": 42,
+                      "fill": "$color-surface-2",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "XVU3d",
+                          "name": "workoutBadgeIcon",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "zap",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WH0Wj",
+                      "name": "workoutCopy",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dsc2Z",
+                          "name": "workoutTitle",
+                          "fill": "$color-text",
+                          "content": "Tempo Progression",
+                          "fontFamily": "$font-primary",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "msLhC",
+                          "name": "workoutMeta",
+                          "fill": "$color-text-muted",
+                          "content": "Run · 60 min · Z3 focus",
+                          "fontFamily": "$font-secondary",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "icon_font",
+                  "id": "lHlUI",
+                  "name": "workoutChevron",
+                  "width": 18,
+                  "height": 18,
+                  "iconFontName": "chevron-right",
+                  "iconFontFamily": "lucide",
+                  "fill": "$color-text-muted"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "GzD47",
+              "name": "BottomTabBar",
+              "reusable": true,
+              "width": "fill_container",
+              "height": 86,
+              "fill": "$color-surface",
+              "padding": [
+                12,
+                16,
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "vbWr8",
+                  "name": "pill",
+                  "width": "fill_container",
+                  "height": 54,
+                  "fill": "$color-card",
+                  "cornerRadius": 28,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "$color-border"
+                  },
+                  "gap": 4,
+                  "padding": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "5sPn4",
+                      "name": "tab1",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "$color-accent",
+                      "cornerRadius": 24,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "ASTlH",
+                          "name": "tab1Icon",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "house",
+                          "iconFontFamily": "lucide",
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "text",
+                          "id": "mljzz",
+                          "name": "tab1Label",
+                          "fill": "#FFFFFF",
+                          "content": "HOME",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XRZj7",
+                      "name": "tab2",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "cornerRadius": 24,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "plvCN",
+                          "name": "tab2Icon",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "calendar-range",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text-muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "9SvqN",
+                          "name": "tab2Label",
+                          "fill": "$color-text-muted",
+                          "content": "CAL",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "7OIN5",
+                      "name": "tab3",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "cornerRadius": 24,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "NE4T5",
+                          "name": "tab3Icon",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "chart-column",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text-muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SLpKZ",
+                          "name": "tab3Label",
+                          "fill": "$color-text-muted",
+                          "content": "LOAD",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RVHut",
+                      "name": "tab4",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "cornerRadius": 24,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "zhn09",
+                          "name": "tab4Icon",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "message-circle",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text-muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "e7rUn",
+                          "name": "tab4Label",
+                          "fill": "$color-text-muted",
+                          "content": "CHAT",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zS2DT",
+                      "name": "tab5",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "cornerRadius": 24,
+                      "layout": "vertical",
+                      "gap": 3,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "8PtNc",
+                          "name": "tab5Icon",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "ellipsis",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text-muted"
+                        },
+                        {
+                          "type": "text",
+                          "id": "an6rZ",
+                          "name": "tab5Label",
+                          "fill": "$color-text-muted",
+                          "content": "MORE",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "600",
+                          "letterSpacing": 0.4
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "QQEoy",
+          "name": "Mobile Screens",
+          "gap": 32,
+          "children": [
+            {
+              "type": "frame",
+              "id": "bmTK0",
+              "name": "Home",
+              "clip": true,
+              "width": 390,
+              "height": 844,
+              "fill": "#000000",
+              "cornerRadius": 28,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#000000"
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "6NlMW",
+                  "name": "statusHome",
+                  "width": "fill_container",
+                  "height": 62,
+                  "padding": [
+                    18,
+                    20,
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "2eelv",
+                      "name": "homeTime",
+                      "fill": "$color-text",
+                      "content": "9:41",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KEzt8",
+                      "name": "homeStatusGroup",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "HBQad",
+                          "name": "homeSignal",
+                          "width": 14,
+                          "height": 14,
+                          "iconFontName": "wifi",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        },
+                        {
+                          "type": "icon_font",
+                          "id": "avEte",
+                          "name": "homeBattery",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "battery-full",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t9AxS",
+                  "name": "homeContent",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 20,
+                  "padding": [
+                    8,
+                    20,
+                    20,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "3jDJP",
+                      "name": "homeHeader",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CXeBQ",
+                          "name": "homeHeaderCopy",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aARJ5",
+                              "name": "homeGreeting",
+                              "fill": "$color-text-muted",
+                              "content": "Good morning",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gjuPx",
+                              "name": "homeTitle",
+                              "fill": "$color-text",
+                              "content": "Athlete Dashboard",
+                              "fontFamily": "Inter",
+                              "fontSize": 28,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lyd0E",
+                          "name": "homeBellWrap",
+                          "width": 42,
+                          "height": 42,
+                          "fill": "$color-card",
+                          "cornerRadius": 21,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          },
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon_font",
+                              "id": "GapwN",
+                              "name": "homeBell",
+                              "width": 18,
+                              "height": 18,
+                              "iconFontName": "bell",
+                              "iconFontFamily": "lucide",
+                              "fill": "$color-text"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "R7oHc",
+                      "type": "ref",
+                      "ref": "TbJSx",
+                      "name": "todayCard",
+                      "width": "fill_container",
+                      "height": "fit_content",
+                      "x": 20,
+                      "y": 82,
+                      "descendants": {
+                        "EhQeC": {
+                          "content": "TODAY SESSION"
+                        },
+                        "USwYM": {
+                          "content": "Long aerobic ride with low-cadence strength intervals.",
+                          "width": "fill_container"
+                        },
+                        "vsYyi": {
+                          "content": "2h 15m · Bike · 148 TSS · synced to Garmin",
+                          "width": "fill_container"
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "qTExu",
+                      "name": "weekHeader",
+                      "fill": "$color-text",
+                      "content": "Current Week",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lkOgp",
+                      "name": "metricsRow",
+                      "width": "fill_container",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "id": "7FRyu",
+                          "type": "ref",
+                          "ref": "HO7ht",
+                          "width": "fill_container",
+                          "name": "metricA",
+                          "y": 0,
+                          "descendants": {
+                            "KAWZf": {
+                              "width": "fill_container"
+                            },
+                            "oPPHH": {
+                              "iconFontName": "gauge"
+                            },
+                            "nfk6j": {
+                              "content": "Planned Load",
+                              "x": 53
+                            },
+                            "cfouJ": {
+                              "content": "642"
+                            },
+                            "ZV5Qh": {
+                              "content": "On target for build week"
+                            }
+                          }
+                        },
+                        {
+                          "id": "EEqsh",
+                          "type": "ref",
+                          "ref": "HO7ht",
+                          "width": "fill_container",
+                          "name": "metricB",
+                          "x": 182,
+                          "y": 0,
+                          "descendants": {
+                            "KAWZf": {
+                              "width": "fill_container"
+                            },
+                            "oPPHH": {
+                              "iconFontName": "moon-star"
+                            },
+                            "nfk6j": {
+                              "content": "Recovery",
+                              "x": 77
+                            },
+                            "cfouJ": {
+                              "content": "78%"
+                            },
+                            "ZV5Qh": {
+                              "content": "Sleep trend improving"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nEutw",
+                      "name": "upcomingHeader",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "8z6dF",
+                          "name": "upcomingTitle",
+                          "fill": "$color-text",
+                          "content": "Upcoming Workouts",
+                          "fontFamily": "Inter",
+                          "fontSize": 18,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "3gtVD",
+                          "name": "upcomingLink",
+                          "fill": "$color-accent",
+                          "content": "View week",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "cn1mH",
+                      "type": "ref",
+                      "ref": "aQr1z",
+                      "name": "workoutA",
+                      "width": "fill_container",
+                      "x": 20,
+                      "y": 504,
+                      "descendants": {
+                        "pxnux": {
+                          "width": "fit_content"
+                        },
+                        "XVU3d": {
+                          "iconFontName": "waves"
+                        },
+                        "WH0Wj": {
+                          "width": "fit_content"
+                        },
+                        "dsc2Z": {
+                          "content": "Threshold Swim"
+                        },
+                        "msLhC": {
+                          "content": "Swim · 50 min · CSS ladder"
+                        },
+                        "lHlUI": {
+                          "x": 316
+                        }
+                      }
+                    },
+                    {
+                      "id": "7FCVj",
+                      "type": "ref",
+                      "ref": "aQr1z",
+                      "name": "workoutB",
+                      "width": "fill_container",
+                      "x": 20,
+                      "y": 598,
+                      "descendants": {
+                        "pxnux": {
+                          "width": "fit_content"
+                        },
+                        "XVU3d": {
+                          "iconFontName": "mountain"
+                        },
+                        "WH0Wj": {
+                          "width": "fit_content"
+                        },
+                        "dsc2Z": {
+                          "content": "Trail Run"
+                        },
+                        "msLhC": {
+                          "content": "Run · 90 min · aerobic hills"
+                        },
+                        "lHlUI": {
+                          "x": 316
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "Irz2E",
+                  "type": "ref",
+                  "ref": "GzD47",
+                  "name": "homeTabs",
+                  "width": "fill_container",
+                  "y": 758,
+                  "descendants": {
+                    "vbWr8": {
+                      "width": "fill_container"
+                    },
+                    "5sPn4": {
+                      "width": "fill_container"
+                    },
+                    "ASTlH": {
+                      "x": 24.4
+                    },
+                    "mljzz": {
+                      "x": 16.9
+                    },
+                    "XRZj7": {
+                      "width": "fill_container",
+                      "x": 74.8
+                    },
+                    "plvCN": {
+                      "x": 24.4
+                    },
+                    "9SvqN": {
+                      "x": 22.4
+                    },
+                    "7OIN5": {
+                      "width": "fill_container",
+                      "x": 145.6
+                    },
+                    "NE4T5": {
+                      "x": 24.4
+                    },
+                    "SLpKZ": {
+                      "x": 18.9
+                    },
+                    "RVHut": {
+                      "width": "fill_container",
+                      "x": 216.39999999999998
+                    },
+                    "zhn09": {
+                      "x": 24.4
+                    },
+                    "e7rUn": {
+                      "x": 18.4
+                    },
+                    "zS2DT": {
+                      "width": "fill_container",
+                      "x": 287.2
+                    },
+                    "8PtNc": {
+                      "x": 24.4
+                    },
+                    "an6rZ": {
+                      "x": 17.4
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "e6SRJ",
+              "name": "Calendar",
+              "clip": true,
+              "width": 390,
+              "height": 844,
+              "fill": "#000000",
+              "cornerRadius": 28,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#000000"
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "O1BxI",
+                  "name": "statusCal",
+                  "width": "fill_container",
+                  "height": 62,
+                  "padding": [
+                    18,
+                    20,
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "159TB",
+                      "name": "calTime",
+                      "fill": "$color-text",
+                      "content": "9:41",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "0QTZP",
+                      "name": "calStatusGroup",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "G2jVI",
+                          "name": "calSignal",
+                          "width": 14,
+                          "height": 14,
+                          "iconFontName": "wifi",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        },
+                        {
+                          "type": "icon_font",
+                          "id": "Ybt41",
+                          "name": "calBattery",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "battery-full",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N5u1y",
+                  "name": "calContent",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 18,
+                  "padding": [
+                    8,
+                    20,
+                    20,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "cAEfh",
+                      "name": "calHead",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "62fzq",
+                          "name": "calEyebrow",
+                          "fill": "$color-text-muted",
+                          "content": "Training Calendar",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "v4fO7",
+                          "name": "calTitle",
+                          "fill": "$color-text",
+                          "content": "March 2026",
+                          "fontFamily": "Inter",
+                          "fontSize": 28,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zivK1",
+                      "name": "calSwitch",
+                      "fill": "$color-card",
+                      "cornerRadius": 16,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      },
+                      "gap": 6,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "SVlu5",
+                          "name": "calMonth",
+                          "fill": "$color-accent",
+                          "cornerRadius": 12,
+                          "padding": [
+                            10,
+                            18
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "1p7R6",
+                              "name": "calMonthLabel",
+                              "fill": "#FFFFFF",
+                              "content": "MONTH",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.4
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "uKV1i",
+                          "name": "calWeek",
+                          "padding": [
+                            10,
+                            18
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CFGID",
+                              "name": "calWeekLabel",
+                              "fill": "$color-text-muted",
+                              "content": "WEEK",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.4
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IQuaN",
+                      "name": "calCard",
+                      "width": "fill_container",
+                      "fill": "$color-card",
+                      "cornerRadius": 24,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      },
+                      "layout": "vertical",
+                      "gap": 16,
+                      "padding": 18,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o7nDl",
+                          "name": "calTopRow",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon_font",
+                              "id": "YJ7i3",
+                              "name": "calPrev",
+                              "width": 18,
+                              "height": 18,
+                              "iconFontName": "chevron-left",
+                              "iconFontFamily": "lucide",
+                              "fill": "$color-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RXdJi",
+                              "name": "calMonthText",
+                              "fill": "$color-text",
+                              "content": "Build Week 2",
+                              "fontFamily": "Inter",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "icon_font",
+                              "id": "IJ5vM",
+                              "name": "calNext",
+                              "width": 18,
+                              "height": 18,
+                              "iconFontName": "chevron-right",
+                              "iconFontFamily": "lucide",
+                              "fill": "$color-text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "9q2Ts",
+                          "name": "calWeekdays",
+                          "fill": "$color-text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "SUN      MON      TUE      WED      THU      FRI      SAT",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "0tZhf",
+                          "name": "calGrid",
+                          "fill": "$color-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": " 1        2        3        4        5        6        7\n 8        9       10       11       12       13       14\n15       16       17       18       19      [20]      21\n22       23       24       25       26       27       28\n29       30       31        1        2        3        4",
+                          "lineHeight": 1.8,
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "PxNv8",
+                      "type": "ref",
+                      "ref": "TbJSx",
+                      "name": "calSummary",
+                      "width": "fill_container",
+                      "height": "fit_content",
+                      "x": 20,
+                      "y": 392,
+                      "descendants": {
+                        "EhQeC": {
+                          "content": "WEEKLY PLAN REVIEW"
+                        },
+                        "USwYM": {
+                          "content": "Bike volume up 6%, Friday recovery protected, long run kept on Sunday.",
+                          "width": "fill_container"
+                        },
+                        "vsYyi": {
+                          "content": "Approve, adjust load, or drag workouts before sync.",
+                          "width": "fill_container",
+                          "y": 127
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "inB9g",
+                  "type": "ref",
+                  "ref": "GzD47",
+                  "name": "calTabs",
+                  "width": "fill_container",
+                  "y": 758,
+                  "descendants": {
+                    "vbWr8": {
+                      "width": "fill_container"
+                    },
+                    "5sPn4": {
+                      "fill": "transparent",
+                      "width": "fill_container"
+                    },
+                    "ASTlH": {
+                      "fill": "$color-text-muted",
+                      "x": 24.4
+                    },
+                    "mljzz": {
+                      "fill": "$color-text-muted",
+                      "x": 16.9
+                    },
+                    "XRZj7": {
+                      "fill": "$color-accent",
+                      "width": "fill_container",
+                      "x": 74.8
+                    },
+                    "plvCN": {
+                      "fill": "#FFFFFF",
+                      "x": 24.4
+                    },
+                    "9SvqN": {
+                      "fill": "#FFFFFF",
+                      "x": 22.4
+                    },
+                    "7OIN5": {
+                      "width": "fill_container",
+                      "x": 145.6
+                    },
+                    "NE4T5": {
+                      "x": 24.4
+                    },
+                    "SLpKZ": {
+                      "x": 18.9
+                    },
+                    "RVHut": {
+                      "width": "fill_container",
+                      "x": 216.39999999999998
+                    },
+                    "zhn09": {
+                      "x": 24.4
+                    },
+                    "e7rUn": {
+                      "x": 18.4
+                    },
+                    "zS2DT": {
+                      "width": "fill_container",
+                      "x": 287.2
+                    },
+                    "8PtNc": {
+                      "x": 24.4
+                    },
+                    "an6rZ": {
+                      "x": 17.4
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "PHiEx",
+              "name": "Analytics",
+              "clip": true,
+              "width": 390,
+              "height": 844,
+              "fill": "#000000",
+              "cornerRadius": 28,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#000000"
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "z6idc",
+                  "name": "statusAn",
+                  "width": "fill_container",
+                  "height": 62,
+                  "padding": [
+                    18,
+                    20,
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "iCFc4",
+                      "name": "anTime",
+                      "fill": "$color-text",
+                      "content": "9:41",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ikzcu",
+                      "name": "anStatusGroup",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "BWORK",
+                          "name": "anSignal",
+                          "width": 14,
+                          "height": 14,
+                          "iconFontName": "wifi",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        },
+                        {
+                          "type": "icon_font",
+                          "id": "HmQhL",
+                          "name": "anBattery",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "battery-full",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KmvI5",
+                  "name": "anContent",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 18,
+                  "padding": [
+                    8,
+                    20,
+                    20,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "IX8zY",
+                      "name": "anHead",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Yi7Rg",
+                          "name": "anHeadCopy",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uNplr",
+                              "name": "anEyebrow",
+                              "fill": "$color-text-muted",
+                              "content": "Deterministic Analytics",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Hdote",
+                              "name": "anTitle",
+                              "fill": "$color-text",
+                              "content": "Load & Recovery",
+                              "fontFamily": "Inter",
+                              "fontSize": 28,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m2xqy",
+                          "name": "anRange",
+                          "fill": "$color-card",
+                          "cornerRadius": 14,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          },
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bnyxa",
+                              "name": "anRangeLabel",
+                              "fill": "$color-accent",
+                              "content": "28D",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "letterSpacing": 0.4
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "3Ayh5",
+                      "name": "anMetrics",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "id": "F6O3V",
+                          "type": "ref",
+                          "ref": "HO7ht",
+                          "width": "fill_container",
+                          "name": "anMetric1",
+                          "y": 0,
+                          "descendants": {
+                            "KAWZf": {
+                              "width": "fill_container"
+                            },
+                            "oPPHH": {
+                              "iconFontName": "heart-pulse"
+                            },
+                            "nfk6j": {
+                              "content": "Fitness",
+                              "x": 30.66666666666667
+                            },
+                            "cfouJ": {
+                              "content": "84"
+                            },
+                            "ZV5Qh": {
+                              "content": "CTL rising steadily"
+                            }
+                          }
+                        },
+                        {
+                          "id": "mTamQ",
+                          "type": "ref",
+                          "ref": "HO7ht",
+                          "width": "fill_container",
+                          "name": "anMetric2",
+                          "x": 120.66666666666667,
+                          "y": 0,
+                          "descendants": {
+                            "KAWZf": {
+                              "width": "fill_container"
+                            },
+                            "oPPHH": {
+                              "iconFontName": "battery-warning"
+                            },
+                            "nfk6j": {
+                              "content": "Fatigue",
+                              "x": 29.66666666666667
+                            },
+                            "cfouJ": {
+                              "content": "97"
+                            },
+                            "ZV5Qh": {
+                              "content": "Watch Thursday intensity"
+                            }
+                          }
+                        },
+                        {
+                          "id": "HhtkW",
+                          "type": "ref",
+                          "ref": "HO7ht",
+                          "width": "fill_container",
+                          "name": "anMetric3",
+                          "x": 241.33333333333334,
+                          "y": 0,
+                          "descendants": {
+                            "KAWZf": {
+                              "width": "fill_container"
+                            },
+                            "oPPHH": {
+                              "iconFontName": "leaf"
+                            },
+                            "nfk6j": {
+                              "content": "Freshness",
+                              "x": 12.666666666666671
+                            },
+                            "cfouJ": {
+                              "content": "-13"
+                            },
+                            "ZV5Qh": {
+                              "content": "Target taper zone by race week"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "9uqR5",
+                      "name": "chartCard",
+                      "width": "fill_container",
+                      "fill": "$color-card",
+                      "cornerRadius": 24,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      },
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 18,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "CajmL",
+                          "name": "chartTitle",
+                          "fill": "$color-text",
+                          "content": "Fitness / Fatigue / Form",
+                          "fontFamily": "Inter",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "60YbO",
+                          "name": "graphLine1",
+                          "fill": "$color-text",
+                          "content": "Fitness  62 68 72 76 79 82 84",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "AE08G",
+                          "name": "graphLine2",
+                          "fill": "$color-text",
+                          "content": "Fatigue  71 78 83 91 96 98 97",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "evv7T",
+                          "name": "graphLine3",
+                          "fill": "$color-text",
+                          "content": "Form     -9 -10 -11 -15 -17 -16 -13",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xXmsT",
+                          "name": "chartLegend",
+                          "fill": "$color-text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Exact metrics from imported activities, wellness, and planning state.",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "9JZ43",
+                      "type": "ref",
+                      "ref": "TbJSx",
+                      "name": "anInsight",
+                      "width": "fill_container",
+                      "height": "fit_content",
+                      "x": 20,
+                      "y": 465,
+                      "descendants": {
+                        "EhQeC": {
+                          "content": "ANALYSIS NOTE"
+                        },
+                        "USwYM": {
+                          "content": "You are absorbing load well, but the model flags accumulated bike fatigue relative to sleep debt.",
+                          "width": "fill_container"
+                        },
+                        "vsYyi": {
+                          "content": "Use chat to ask why form dipped, compare blocks, or inspect exact TSS history.",
+                          "width": "fill_container",
+                          "y": 151
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "suqNj",
+                  "type": "ref",
+                  "ref": "GzD47",
+                  "name": "anTabs",
+                  "width": "fill_container",
+                  "y": 758,
+                  "descendants": {
+                    "vbWr8": {
+                      "width": "fill_container"
+                    },
+                    "5sPn4": {
+                      "fill": "transparent",
+                      "width": "fill_container"
+                    },
+                    "ASTlH": {
+                      "fill": "$color-text-muted",
+                      "x": 24.4
+                    },
+                    "mljzz": {
+                      "fill": "$color-text-muted",
+                      "x": 16.9
+                    },
+                    "XRZj7": {
+                      "width": "fill_container",
+                      "x": 74.8
+                    },
+                    "plvCN": {
+                      "x": 24.4
+                    },
+                    "9SvqN": {
+                      "x": 22.4
+                    },
+                    "7OIN5": {
+                      "fill": "$color-accent",
+                      "width": "fill_container",
+                      "x": 145.6
+                    },
+                    "NE4T5": {
+                      "fill": "#FFFFFF",
+                      "x": 24.4
+                    },
+                    "SLpKZ": {
+                      "fill": "#FFFFFF",
+                      "x": 18.9
+                    },
+                    "RVHut": {
+                      "width": "fill_container",
+                      "x": 216.39999999999998
+                    },
+                    "zhn09": {
+                      "x": 24.4
+                    },
+                    "e7rUn": {
+                      "x": 18.4
+                    },
+                    "zS2DT": {
+                      "width": "fill_container",
+                      "x": 287.2
+                    },
+                    "8PtNc": {
+                      "x": 24.4
+                    },
+                    "an6rZ": {
+                      "x": 17.4
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Dtou8",
+              "name": "Chat",
+              "clip": true,
+              "width": 390,
+              "height": 844,
+              "fill": "#000000",
+              "cornerRadius": 28,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#000000"
+              },
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "s38yl",
+                  "name": "statusChat",
+                  "width": "fill_container",
+                  "height": 62,
+                  "padding": [
+                    18,
+                    20,
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Mglfz",
+                      "name": "chatTime",
+                      "fill": "$color-text",
+                      "content": "9:41",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xAvpp",
+                      "name": "chatStatusGroup",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon_font",
+                          "id": "AdXfv",
+                          "name": "chatSignal",
+                          "width": 14,
+                          "height": 14,
+                          "iconFontName": "wifi",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        },
+                        {
+                          "type": "icon_font",
+                          "id": "coI5u",
+                          "name": "chatBattery",
+                          "width": 18,
+                          "height": 18,
+                          "iconFontName": "battery-full",
+                          "iconFontFamily": "lucide",
+                          "fill": "$color-text"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nfy0N",
+                  "name": "chatContent",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": [
+                    8,
+                    20,
+                    20,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yGHUP",
+                      "name": "chatHead",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Qk4IZ",
+                          "name": "chatEyebrow",
+                          "fill": "$color-text-muted",
+                          "content": "AI Coach",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DmcyU",
+                          "name": "chatTitle",
+                          "fill": "$color-text",
+                          "content": "Weekly Plan Chat",
+                          "fontFamily": "Inter",
+                          "fontSize": 28,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JlyyJ",
+                      "name": "chatBubble1",
+                      "width": "fill_container",
+                      "fill": "$color-card",
+                      "cornerRadius": 24,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": 1,
+                        "fill": "$color-border"
+                      },
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 18,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "eP082",
+                          "name": "chatQuestion",
+                          "fill": "$color-text",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "I felt flat after Tuesday. Can you adjust the rest of this week without losing the long-run goal?",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "roCo7",
+                      "type": "ref",
+                      "ref": "TbJSx",
+                      "name": "chatAnswer",
+                      "width": "fill_container",
+                      "height": "fit_content",
+                      "x": 20,
+                      "y": 184,
+                      "descendants": {
+                        "EhQeC": {
+                          "content": "COACH RESPONSE"
+                        },
+                        "USwYM": {
+                          "content": "Yes. Reduce Thursday intensity, keep Friday recovery, and preserve Sunday long run by moving threshold stress into next week.",
+                          "width": "fill_container"
+                        },
+                        "vsYyi": {
+                          "content": "This uses your recent load, sleep debt, soreness note, and calendar availability.",
+                          "width": "fill_container",
+                          "y": 175
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TMf4y",
+                      "name": "promptRow",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "S9Xw4",
+                          "name": "prompt1",
+                          "fill": "$color-card",
+                          "cornerRadius": 14,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          },
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dFTAb",
+                              "name": "prompt1Text",
+                              "fill": "$color-text",
+                              "content": "Explain fatigue",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sPfqX",
+                          "name": "prompt2",
+                          "fill": "$color-card",
+                          "cornerRadius": 14,
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": 1,
+                            "fill": "$color-border"
+                          },
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tJbUy",
+                              "name": "prompt2Text",
+                              "fill": "$color-text",
+                              "content": "Compare last 2 blocks",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "o9oYM",
+                      "type": "ref",
+                      "ref": "aQr1z",
+                      "name": "linkedWorkout",
+                      "width": "fill_container",
+                      "x": 20,
+                      "y": 474,
+                      "descendants": {
+                        "pxnux": {
+                          "width": "fit_content"
+                        },
+                        "XVU3d": {
+                          "iconFontName": "calendar-clock"
+                        },
+                        "WH0Wj": {
+                          "width": "fit_content"
+                        },
+                        "dsc2Z": {
+                          "content": "Plan change: Thursday endurance ride"
+                        },
+                        "msLhC": {
+                          "content": "Bike · 75 min · replaces threshold set"
+                        },
+                        "lHlUI": {
+                          "x": 316
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "tSf7j",
+                  "type": "ref",
+                  "ref": "GzD47",
+                  "name": "chatTabs",
+                  "width": "fill_container",
+                  "y": 758,
+                  "descendants": {
+                    "vbWr8": {
+                      "width": "fill_container"
+                    },
+                    "5sPn4": {
+                      "fill": "transparent",
+                      "width": "fill_container"
+                    },
+                    "ASTlH": {
+                      "fill": "$color-text-muted",
+                      "x": 24.4
+                    },
+                    "mljzz": {
+                      "fill": "$color-text-muted",
+                      "x": 16.9
+                    },
+                    "XRZj7": {
+                      "width": "fill_container",
+                      "x": 74.8
+                    },
+                    "plvCN": {
+                      "x": 24.4
+                    },
+                    "9SvqN": {
+                      "x": 22.4
+                    },
+                    "7OIN5": {
+                      "width": "fill_container",
+                      "x": 145.6
+                    },
+                    "NE4T5": {
+                      "x": 24.4
+                    },
+                    "SLpKZ": {
+                      "x": 18.9
+                    },
+                    "RVHut": {
+                      "fill": "$color-accent",
+                      "width": "fill_container",
+                      "x": 216.39999999999998
+                    },
+                    "zhn09": {
+                      "fill": "#FFFFFF",
+                      "x": 24.4
+                    },
+                    "e7rUn": {
+                      "fill": "#FFFFFF",
+                      "x": 18.4
+                    },
+                    "zS2DT": {
+                      "width": "fill_container",
+                      "x": 287.2
+                    },
+                    "8PtNc": {
+                      "x": 24.4
+                    },
+                    "an6rZ": {
+                      "x": 17.4
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Z9C2o",
+              "name": "More",
+              "clip": true,
+              "width": 390,
+              "height": 844,
+              "fill": "#000000",
+              "cornerRadius": 28,
+              "stroke": {
+                "align": "inside",
+                "thickness": 1,
+                "fill": "#000000"
+              },
+              "layout": "vertical"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "color-accent": {
+      "type": "color",
+      "value": "#6FA27C"
+    },
+    "color-accent-2": {
+      "type": "color",
+      "value": "#4E7D62"
+    },
+    "color-accent-soft": {
+      "type": "color",
+      "value": "#1C3428"
+    },
+    "color-bg": {
+      "type": "color",
+      "value": "#0C1520"
+    },
+    "color-border": {
+      "type": "color",
+      "value": "#24374C"
+    },
+    "color-card": {
+      "type": "color",
+      "value": "#1A2A3E"
+    },
+    "color-danger": {
+      "type": "color",
+      "value": "#D86969"
+    },
+    "color-info": {
+      "type": "color",
+      "value": "#73A4D8"
+    },
+    "color-surface": {
+      "type": "color",
+      "value": "#101C2B"
+    },
+    "color-surface-2": {
+      "type": "color",
+      "value": "#162436"
+    },
+    "color-text": {
+      "type": "color",
+      "value": "#F2F5F7"
+    },
+    "color-text-muted": {
+      "type": "color",
+      "value": "#91A2B5"
+    },
+    "color-warning": {
+      "type": "color",
+      "value": "#E3AE55"
+    },
+    "font-primary": {
+      "type": "string",
+      "value": "Inter"
+    },
+    "font-secondary": {
+      "type": "string",
+      "value": "Inter"
+    }
+  }
+}

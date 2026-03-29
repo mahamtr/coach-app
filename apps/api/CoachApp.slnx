@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/modules/">
+    <Project Path="modules/CoachApp.Modules.Activities/CoachApp.Modules.Activities.csproj" />
+    <Project Path="modules/CoachApp.Modules.AI/CoachApp.Modules.AI.csproj" />
+    <Project Path="modules/CoachApp.Modules.Analytics/CoachApp.Modules.Analytics.csproj" />
+    <Project Path="modules/CoachApp.Modules.Connectors/CoachApp.Modules.Connectors.csproj" />
+    <Project Path="modules/CoachApp.Modules.Identity/CoachApp.Modules.Identity.csproj" />
+    <Project Path="modules/CoachApp.Modules.Ingestion/CoachApp.Modules.Ingestion.csproj" />
+    <Project Path="modules/CoachApp.Modules.Planning/CoachApp.Modules.Planning.csproj" />
+    <Project Path="modules/CoachApp.Modules.Publishing/CoachApp.Modules.Publishing.csproj" />
+    <Project Path="modules/CoachApp.Modules.Query/CoachApp.Modules.Query.csproj" />
+    <Project Path="modules/CoachApp.Modules.Wellness/CoachApp.Modules.Wellness.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="shared/CoachApp.Infrastructure/CoachApp.Infrastructure.csproj" />
+    <Project Path="shared/CoachApp.SharedKernel/CoachApp.SharedKernel.csproj" />
+  </Folder>
+  <Project Path="../../tests/backend/CoachApp.Api.Tests/CoachApp.Api.Tests.csproj" />
+  <Project Path="CoachApp.Api/CoachApp.Api.csproj" />
+</Solution>
