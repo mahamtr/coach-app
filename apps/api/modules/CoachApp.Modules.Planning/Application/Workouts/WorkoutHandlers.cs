@@ -82,7 +82,7 @@ public sealed class PublishWorkoutCommandHandler(
     {
         var workout = await plannedWorkoutRepository.GetByIdAsync(request.WorkoutId, cancellationToken)
             ?? throw new InvalidOperationException($"Workout {request.WorkoutId} was not found.");
-        workout.PublishingState = "Published";
+        workout.PublishingState = "Queued";
         workout.UpdatedUtc = DateTimeOffset.UtcNow;
 
         await publishingJobRepository.AddAsync(new PublishingJob
@@ -91,10 +91,9 @@ public sealed class PublishWorkoutCommandHandler(
             TargetConnector = "Garmin",
             ArtifactType = "Workout",
             TargetId = request.WorkoutId.ToString(),
-            Status = "Published",
-            AttemptCount = 1,
-            LastAttemptUtc = DateTimeOffset.UtcNow,
-            LastMessage = "Workout pushed through simulated Garmin publishing."
+            Status = "Queued",
+            AttemptCount = 0,
+            LastMessage = "Workout queued for Garmin publishing."
         }, cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

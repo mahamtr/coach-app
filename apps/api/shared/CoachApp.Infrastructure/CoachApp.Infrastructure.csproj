@@ -6,6 +6,7 @@
     <ProjectReference Include="..\..\modules\CoachApp.Modules.Analytics\CoachApp.Modules.Analytics.csproj" />
     <ProjectReference Include="..\..\modules\CoachApp.Modules.Connectors\CoachApp.Modules.Connectors.csproj" />
     <ProjectReference Include="..\..\modules\CoachApp.Modules.Identity\CoachApp.Modules.Identity.csproj" />
+    <ProjectReference Include="..\..\modules\CoachApp.Modules.Ingestion\CoachApp.Modules.Ingestion.csproj" />
     <ProjectReference Include="..\..\modules\CoachApp.Modules.Planning\CoachApp.Modules.Planning.csproj" />
     <ProjectReference Include="..\..\modules\CoachApp.Modules.Publishing\CoachApp.Modules.Publishing.csproj" />
     <ProjectReference Include="..\..\modules\CoachApp.Modules.Wellness\CoachApp.Modules.Wellness.csproj" />

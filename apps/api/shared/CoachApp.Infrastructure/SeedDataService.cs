@@ -16,19 +16,30 @@ public sealed class SeedDataService(
     AppDbContext dbContext,
     IOptions<SeedOptions> seedOptions)
 {
-    public async Task SeedAsync(CancellationToken cancellationToken = default)
+    public async Task EnsureDatabaseAsync(CancellationToken cancellationToken = default)
     {
-        if (!seedOptions.Value.Enabled)
-        {
-            return;
-        }
-
         if (seedOptions.Value.ResetDatabaseOnStartup)
         {
             await dbContext.Database.EnsureDeletedAsync(cancellationToken);
         }
 
         await dbContext.Database.EnsureCreatedAsync(cancellationToken);
+    }
+
+    public async Task SeedAsync(CancellationToken cancellationToken = default)
+    {
+        await EnsureDatabaseAsync(cancellationToken);
+
+        if (!seedOptions.Value.Enabled)
+        {
+            if (!await dbContext.AthleteProfiles.AnyAsync(cancellationToken))
+            {
+                SeedBootstrapData();
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            return;
+        }
 
         if (await dbContext.AthleteProfiles.AnyAsync(cancellationToken))
         {
@@ -55,9 +66,14 @@ public sealed class SeedDataService(
 
         dbContext.GarminConnectorAccounts.Add(new GarminConnectorAccount
         {
+            AthleteId = athleteId,
             ExternalAthleteId = athleteId,
+            Email = "alex@example.com",
             Status = "Connected",
+            AuthState = "Authenticated",
+            IsConnected = true,
             LastSuccessfulSyncUtc = DateTimeOffset.UtcNow.AddMinutes(-18),
+            LastAttemptedSyncUtc = DateTimeOffset.UtcNow.AddMinutes(-18),
             CapabilitySummary = "activities, wellness, workouts, plans"
         });
 
@@ -191,6 +207,15 @@ public sealed class SeedDataService(
 
         var activities = BuildActivities(athleteId, workouts, monday);
         dbContext.Activities.AddRange(activities);
+        dbContext.ActivityFiles.AddRange(
+            activities.Where(x => !string.IsNullOrWhiteSpace(x.RawFileKey)).Select(x => new ImportedActivityFile
+            {
+                ImportedActivityId = x.Id,
+                FileType = "fit",
+                BlobKey = x.RawFileKey!,
+                Checksum = "seed",
+                IsPrimary = true
+            }));
 
         dbContext.AthleteNotes.AddRange(
             new AthleteNote
@@ -256,6 +281,63 @@ public sealed class SeedDataService(
             });
 
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private void SeedBootstrapData()
+    {
+        const string athleteId = "athlete-demo";
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        dbContext.AthleteProfiles.Add(new AthleteProfile
+        {
+            AthleteId = athleteId,
+            DisplayName = "Demo Athlete",
+            PrimarySport = "Triathlon",
+            Goal = "Connect Garmin to start importing real training data.",
+            Location = string.Empty,
+            Bio = string.Empty,
+            Units = "Metric",
+            TimeZone = "Europe/Berlin",
+            GarminConnected = false
+        });
+
+        dbContext.GarminConnectorAccounts.Add(new GarminConnectorAccount
+        {
+            AthleteId = athleteId,
+            ExternalAthleteId = athleteId,
+            Email = string.Empty,
+            Status = "NotConnected",
+            AuthState = "Disconnected",
+            IsConnected = false,
+            IsPaused = false,
+            CapabilitySummary = "activities, wellness, workouts, plans"
+        });
+
+        dbContext.AnalyticsSnapshots.Add(new AthleteAnalyticsSnapshot
+        {
+            AthleteId = athleteId,
+            Day = today,
+            PlannedLoad = 0,
+            CompletedLoad = 0,
+            Fitness = 0,
+            Fatigue = 0,
+            Form = 0,
+            Readiness = 0,
+            CompliancePercent = 0
+        });
+
+        dbContext.WeeklyPlans.Add(new WeeklyPlan
+        {
+            AthleteId = athleteId,
+            WeekStart = StartOfWeek(today),
+            Status = "Draft",
+            Summary = "Connect Garmin to generate your first real plan.",
+            PlannedLoad = 0,
+            Version = 1,
+            IsCurrent = true,
+            IsApproved = false,
+            Rationale = "Bootstrap plan placeholder until imported history is available."
+        });
     }
 
     private static DateOnly StartOfWeek(DateOnly today)

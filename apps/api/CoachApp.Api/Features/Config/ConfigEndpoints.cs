@@ -7,7 +7,7 @@ public static class ConfigEndpoints
         app.MapGet("/api/config/status", (IConfiguration configuration) => Results.Ok(new
         {
             openAiConfigured = !string.IsNullOrWhiteSpace(configuration["OpenAI:ApiKey"]),
-            garminConfigured = !string.IsNullOrWhiteSpace(configuration["Garmin:ClientId"])
+            garminConfigured = !string.IsNullOrWhiteSpace(configuration["Garmin:Domain"])
         }));
 
         return app;

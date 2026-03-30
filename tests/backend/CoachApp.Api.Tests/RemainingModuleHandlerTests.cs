@@ -4,6 +4,7 @@ using CoachApp.Modules.AI.Application.Services;
 using CoachApp.Modules.Activities.Application.ActivityDetails;
 using CoachApp.Modules.Analytics.Application.Repositories;
 using CoachApp.Modules.Connectors.Application.ConnectorStatus;
+using CoachApp.Modules.Ingestion.Application.Repositories;
 using CoachApp.Modules.Identity.Application.Profile;
 using CoachApp.Modules.Planning.Application.Calendar;
 using FluentAssertions;
@@ -70,6 +71,7 @@ public sealed class RemainingModuleHandlerTests
         await using var dbContext = await TestDatabaseFactory.CreateSeededDbContextAsync();
         var handler = new GetConnectorsQueryHandler(
             new GarminConnectorAccountRepository(dbContext),
+            new SyncJobRepository(dbContext),
             new PublishingJobRepository(dbContext));
 
         var result = await handler.Handle(new GetConnectorsQuery("athlete-demo"), CancellationToken.None);

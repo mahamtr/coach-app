@@ -26,7 +26,7 @@ public sealed record DashboardMetricResult(
 public sealed record DashboardConnectorResult(
     string Connector,
     string Status,
-    DateTimeOffset LastSuccessfulSyncUtc,
+    DateTimeOffset? LastSuccessfulSyncUtc,
     string CapabilitySummary);
 
 public sealed record DashboardPlanResult(

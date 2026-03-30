@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="..\CoachApp.Modules.Ingestion\CoachApp.Modules.Ingestion.csproj" />
     <ProjectReference Include="..\CoachApp.Modules.Publishing\CoachApp.Modules.Publishing.csproj" />
     <ProjectReference Include="..\..\shared\CoachApp.SharedKernel\CoachApp.SharedKernel.csproj" />
   </ItemGroup>

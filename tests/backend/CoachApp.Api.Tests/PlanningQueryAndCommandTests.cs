@@ -48,6 +48,6 @@ public sealed class PlanningQueryAndCommandTests
         dbContext.PublishingJobs.Should().Contain(x =>
             x.TargetId == current.Id.ToString() &&
             x.ArtifactType == "Plan" &&
-            x.LastMessage == "Approved plan queued for simulated Garmin publishing.");
+            x.LastMessage == "Approved plan queued for Garmin workout publishing.");
     }
 }

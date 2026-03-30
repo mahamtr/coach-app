@@ -11,6 +11,7 @@ using CoachApp.Api.Features.Planning;
 using CoachApp.Api.Features.Profile;
 using CoachApp.Api.Features.Workouts;
 using CoachApp.Infrastructure;
+using CoachApp.Infrastructure.Garmin;
 using CoachApp.Modules.AI;
 using CoachApp.Modules.AI.Application.Chat;
 using CoachApp.Modules.AI.Application.Services;
@@ -57,19 +58,23 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString);
 });
 
-builder.Services.AddHangfire(config =>
-    config.UsePostgreSqlStorage(storage => storage.UseNpgsqlConnection(connectionString)));
-builder.Services.AddHangfireServer(options =>
+if (!builder.Environment.IsEnvironment("Testing"))
 {
-    if (builder.Environment.IsDevelopment())
+    builder.Services.AddHangfire(config =>
+        config.UsePostgreSqlStorage(storage => storage.UseNpgsqlConnection(connectionString)));
+    builder.Services.AddHangfireServer(options =>
     {
-        options.WorkerCount = 2;
-    }
-});
+        if (builder.Environment.IsDevelopment())
+        {
+            options.WorkerCount = 2;
+        }
+    });
+}
 
 builder.Services.AddScoped<SeedDataService>();
 builder.Services.AddCoachAppPersistence();
 builder.Services.AddScoped<DeterministicChatReplyService>();
+builder.Services.AddScoped<GarminBackgroundJobs>();
 builder.Services.AddMediatR(config => config.RegisterServicesFromAssemblies(
     typeof(GetActivityDetailQuery).Assembly,
     typeof(ListChatThreadsQuery).Assembly,
@@ -105,6 +110,15 @@ using (var scope = app.Services.CreateScope())
     await seeder.SeedAsync();
 }
 
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    var recurringJobs = app.Services.GetRequiredService<IRecurringJobManager>();
+    recurringJobs.AddOrUpdate<GarminBackgroundJobs>(
+        "garmin-incremental-demo-athlete",
+        job => job.RunIncrementalDemoAthleteSync(CancellationToken.None),
+        "0 * * * *");
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -134,6 +148,9 @@ app.MapProfileEndpoints();
 app.MapConfigEndpoints();
 
 app.UseHttpsRedirection();
-app.UseHangfireDashboard("/jobs");
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHangfireDashboard("/jobs");
+}
 
 app.Run();

@@ -76,6 +76,17 @@ These chat answers must not rely on vague summaries alone when the answer depend
 
 Garmin is the primary v1 connector and should support both inbound context and outbound publishing.
 
+The current implementation uses Garmin Connect private endpoints modeled after the `python-garminconnect` flow rather than an official Garmin partner API. That means:
+
+- inbound sync uses private Garmin Connect API routes
+- auth is email/password plus MFA continuation
+- hourly polling is the current sync model
+- one source file per activity is retained, preferring original/FIT and falling back to `TCX`
+- analytics remain app-derived from canonical activity and wellness data, not Garmin-native analytics
+
+The connector currently stores Garmin session/token material in the app database for development velocity.
+TODO: harden secrets-at-rest and broader compliance handling before wider production rollout.
+
 Inbound use cases:
 
 - Activity history
@@ -136,6 +147,16 @@ Reasons:
 - The system needs outbound publishing workflows
 
 Those are ingestion and application concerns, not just tool-calling concerns.
+
+## Garmin v1 Implementation Notes
+
+The current Garmin implementation is designed around these constraints:
+
+- one Garmin account per athlete in v1
+- one-year bounded backfill by default
+- incremental hourly polling for recent activities and trailing wellness days
+- chat and planning read only from canonical storage, never directly from Garmin
+- weekly plan publishing is implemented by uploading and scheduling each workout individually in Garmin while the app remains the source of truth for the weekly plan concept
 
 ## Why Not RAG For Garmin Telemetry
 

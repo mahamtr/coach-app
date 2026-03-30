@@ -25,7 +25,7 @@ public sealed class ApproveWeeklyPlanCommandHandler(
             TargetId = current.Id.ToString(),
             Status = "Queued",
             AttemptCount = 0,
-            LastMessage = "Approved plan queued for simulated Garmin publishing."
+            LastMessage = "Approved plan queued for Garmin workout publishing."
         }, cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

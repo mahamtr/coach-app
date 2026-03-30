@@ -9,7 +9,7 @@ public sealed class GarminConnectorAccountRepository(AppDbContext dbContext) : I
     public async Task<GarminConnectorAccount> GetLatestForAthleteAsync(string athleteId, CancellationToken cancellationToken = default)
     {
         return await dbContext.GarminConnectorAccounts
-            .Where(x => x.ExternalAthleteId == athleteId)
+            .Where(x => x.AthleteId == athleteId)
             .OrderByDescending(x => x.LastSuccessfulSyncUtc)
             .FirstAsync(cancellationToken);
     }
@@ -17,7 +17,7 @@ public sealed class GarminConnectorAccountRepository(AppDbContext dbContext) : I
     public async Task<IReadOnlyList<GarminConnectorAccount>> ListForAthleteAsync(string athleteId, CancellationToken cancellationToken = default)
     {
         return await dbContext.GarminConnectorAccounts
-            .Where(x => x.ExternalAthleteId == athleteId)
+            .Where(x => x.AthleteId == athleteId)
             .OrderByDescending(x => x.LastSuccessfulSyncUtc)
             .ToListAsync(cancellationToken);
     }

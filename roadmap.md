@@ -49,10 +49,14 @@ This roadmap turns the current product direction into an ordered implementation 
 ## Phase 4. Garmin Integration
 
 1. Implement Garmin account connection flow.
-2. Ingest Garmin wellness data into canonical models.
-3. Ingest Garmin activity data into canonical models.
-4. Store references to detailed source files where available.
-5. Add sync observability and operator-friendly failure handling.
+2. Ingest Garmin wellness data into typed canonical models plus compact app-facing summaries.
+3. Ingest Garmin activity data into Garmin-fidelity canonical headers plus typed sub-entities.
+4. Store a single retained source file per activity:
+   - prefer original/FIT
+   - fallback to `TCX`
+5. Add bounded one-year backfill plus hourly polling-based incremental sync.
+6. Add sync observability and operator-friendly failure handling, including paused connector state.
+7. Publish Garmin workouts by uploading and scheduling each workout individually from the weekly plan.
 
 ## Phase 5. Analytics Engine
 
