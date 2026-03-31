@@ -4,10 +4,8 @@ namespace CoachApp.Infrastructure.Garmin;
 
 public sealed class GarminBackgroundJobs(IGarminConnectorService garminConnectorService)
 {
-    private const string DemoAthleteId = "athlete-demo";
-
-    public Task RunIncrementalDemoAthleteSync(CancellationToken cancellationToken = default)
+    public Task RunIncrementalAllUsersSync(CancellationToken cancellationToken = default)
     {
-        return garminConnectorService.RunIncrementalSyncAsync(DemoAthleteId, cancellationToken);
+        return garminConnectorService.RunIncrementalForAllUsersAsync(cancellationToken);
     }
 }

@@ -51,7 +51,7 @@ public sealed class CreateGoalCommandHandler(
     }
 }
 
-public sealed record UpdateGoalCommand(Guid GoalId, string Title, string GoalType, string Status, string Summary) : IRequest<GoalResult>;
+public sealed record UpdateGoalCommand(Guid GoalId, string AthleteId, string Title, string GoalType, string Status, string Summary) : IRequest<GoalResult>;
 
 public sealed class UpdateGoalCommandHandler(
     IAthleteGoalRepository athleteGoalRepository,
@@ -61,6 +61,10 @@ public sealed class UpdateGoalCommandHandler(
     {
         var goal = await athleteGoalRepository.GetByIdAsync(request.GoalId, cancellationToken)
             ?? throw new InvalidOperationException($"Goal {request.GoalId} was not found.");
+        if (goal.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Goal {request.GoalId} was not found.");
+        }
         goal.Title = request.Title;
         goal.GoalType = request.GoalType;
         goal.Status = request.Status;
@@ -71,7 +75,7 @@ public sealed class UpdateGoalCommandHandler(
     }
 }
 
-public sealed record DeleteGoalCommand(Guid GoalId) : IRequest;
+public sealed record DeleteGoalCommand(Guid GoalId, string AthleteId) : IRequest;
 
 public sealed class DeleteGoalCommandHandler(
     IAthleteGoalRepository athleteGoalRepository,
@@ -81,6 +85,10 @@ public sealed class DeleteGoalCommandHandler(
     {
         var goal = await athleteGoalRepository.GetByIdAsync(request.GoalId, cancellationToken)
             ?? throw new InvalidOperationException($"Goal {request.GoalId} was not found.");
+        if (goal.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Goal {request.GoalId} was not found.");
+        }
         athleteGoalRepository.Remove(goal);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -109,7 +117,7 @@ public sealed class CreateEventCommandHandler(
     }
 }
 
-public sealed record UpdateEventCommand(Guid EventId, string Title, string EventType, string EventDate, string Priority, string Location) : IRequest<EventResult>;
+public sealed record UpdateEventCommand(Guid EventId, string AthleteId, string Title, string EventType, string EventDate, string Priority, string Location) : IRequest<EventResult>;
 
 public sealed class UpdateEventCommandHandler(
     IAthleteEventRepository athleteEventRepository,
@@ -119,6 +127,10 @@ public sealed class UpdateEventCommandHandler(
     {
         var athleteEvent = await athleteEventRepository.GetByIdAsync(request.EventId, cancellationToken)
             ?? throw new InvalidOperationException($"Event {request.EventId} was not found.");
+        if (athleteEvent.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Event {request.EventId} was not found.");
+        }
         athleteEvent.Title = request.Title;
         athleteEvent.EventType = request.EventType;
         athleteEvent.EventDate = DateOnly.Parse(request.EventDate);
@@ -130,7 +142,7 @@ public sealed class UpdateEventCommandHandler(
     }
 }
 
-public sealed record DeleteEventCommand(Guid EventId) : IRequest;
+public sealed record DeleteEventCommand(Guid EventId, string AthleteId) : IRequest;
 
 public sealed class DeleteEventCommandHandler(
     IAthleteEventRepository athleteEventRepository,
@@ -140,6 +152,10 @@ public sealed class DeleteEventCommandHandler(
     {
         var athleteEvent = await athleteEventRepository.GetByIdAsync(request.EventId, cancellationToken)
             ?? throw new InvalidOperationException($"Event {request.EventId} was not found.");
+        if (athleteEvent.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Event {request.EventId} was not found.");
+        }
         athleteEventRepository.Remove(athleteEvent);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }

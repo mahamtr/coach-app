@@ -6,6 +6,7 @@ using CoachApp.Modules.Activities;
 using CoachApp.Modules.Analytics;
 using CoachApp.Modules.Connectors;
 using CoachApp.Modules.Connectors.Application.Services;
+using CoachApp.Modules.Identity;
 using CoachApp.Modules.Ingestion;
 using CoachApp.Modules.Planning;
 using CoachApp.Modules.Publishing;
@@ -24,9 +25,9 @@ public sealed class GarminConnectorService(
     private readonly GarminOptions options = garminOptions.Value;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public async Task<GarminLoginResult> StartLoginAsync(string athleteId, string email, string password, bool isChinaAccount, CancellationToken cancellationToken)
+    public async Task<GarminLoginResult> StartLoginAsync(Guid userId, string email, string password, bool isChinaAccount, CancellationToken cancellationToken)
     {
-        var account = await GetOrCreateAccountAsync(athleteId, email, isChinaAccount, cancellationToken);
+        var account = await GetOrCreateAccountAsync(userId, email, isChinaAccount, cancellationToken);
 
         try
         {
@@ -50,7 +51,7 @@ public sealed class GarminConnectorService(
                 return new GarminLoginResult(account.Id, account.AuthState, account.IsConnected, true, "Garmin login requires MFA.");
             }
 
-            ApplyAuthenticatedState(account, result);
+            await ApplyAuthenticatedStateAsync(account, result, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
             return new GarminLoginResult(account.Id, account.AuthState, account.IsConnected, false, "Garmin login completed.");
         }
@@ -62,9 +63,9 @@ public sealed class GarminConnectorService(
         }
     }
 
-    public async Task<GarminLoginResult> CompleteMfaAsync(string athleteId, string code, CancellationToken cancellationToken)
+    public async Task<GarminLoginResult> CompleteMfaAsync(Guid userId, string code, CancellationToken cancellationToken)
     {
-        var account = await GetRequiredAccountAsync(athleteId, cancellationToken);
+        var account = await GetRequiredAccountAsync(userId, cancellationToken);
         if (string.IsNullOrWhiteSpace(account.PendingMfaStateJson))
         {
             throw new InvalidOperationException("Garmin connector does not have a pending MFA challenge.");
@@ -77,7 +78,7 @@ public sealed class GarminConnectorService(
             var client = GarminPrivateApiClient.FromPendingMfaState(options, state);
             var result = await client.CompleteMfaAsync(state, code, cancellationToken);
 
-            ApplyAuthenticatedState(account, result);
+            await ApplyAuthenticatedStateAsync(account, result, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
             return new GarminLoginResult(account.Id, account.AuthState, account.IsConnected, false, "Garmin MFA completed.");
         }
@@ -89,21 +90,21 @@ public sealed class GarminConnectorService(
         }
     }
 
-    public Task<GarminSyncExecutionResult> RunBackfillAsync(string athleteId, CancellationToken cancellationToken)
+    public Task<GarminSyncExecutionResult> RunBackfillAsync(Guid userId, CancellationToken cancellationToken)
     {
-        return RunSyncAsync(athleteId, "Backfill", DateTimeOffset.UtcNow.AddDays(-options.BackfillDays), DateTimeOffset.UtcNow, cancellationToken);
+        return RunSyncAsync(userId, "Backfill", DateTimeOffset.UtcNow.AddDays(-options.BackfillDays), DateTimeOffset.UtcNow, cancellationToken);
     }
 
-    public Task<GarminSyncExecutionResult> RunIncrementalSyncAsync(string athleteId, CancellationToken cancellationToken)
+    public Task<GarminSyncExecutionResult> RunIncrementalSyncAsync(Guid userId, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
         var start = now.AddDays(-options.IncrementalActivityLookbackDays);
-        return RunSyncAsync(athleteId, "Incremental", start, now, cancellationToken);
+        return RunSyncAsync(userId, "Incremental", start, now, cancellationToken);
     }
 
-    public async Task<GarminPauseResult> SetPausedAsync(string athleteId, bool isPaused, CancellationToken cancellationToken)
+    public async Task<GarminPauseResult> SetPausedAsync(Guid userId, bool isPaused, CancellationToken cancellationToken)
     {
-        var account = await GetRequiredAccountAsync(athleteId, cancellationToken);
+        var account = await GetRequiredAccountAsync(userId, cancellationToken);
         account.IsPaused = isPaused;
         account.PausedUtc = isPaused ? DateTimeOffset.UtcNow : null;
         account.Status = isPaused ? "Paused" : (account.IsConnected ? "Connected" : "Disconnected");
@@ -112,11 +113,15 @@ public sealed class GarminConnectorService(
         return new GarminPauseResult(account.Id, account.IsPaused, account.Status, isPaused ? "Garmin sync paused." : "Garmin sync resumed.");
     }
 
-    public async Task<GarminPublishingExecutionResult> RetryPublishingJobAsync(Guid publishingJobId, CancellationToken cancellationToken)
+    public async Task<GarminPublishingExecutionResult> RetryPublishingJobAsync(Guid publishingJobId, Guid userId, CancellationToken cancellationToken)
     {
         var job = await dbContext.PublishingJobs.FirstOrDefaultAsync(x => x.Id == publishingJobId, cancellationToken)
             ?? throw new InvalidOperationException($"Publishing job {publishingJobId} was not found.");
-        var account = await GetRequiredAccountAsync(job.AthleteId, cancellationToken);
+        var account = await GetRequiredAccountForAthleteAsync(job.AthleteId, cancellationToken);
+        if (account.UserId != userId)
+        {
+            throw new InvalidOperationException($"Publishing job {publishingJobId} was not found.");
+        }
         var client = GarminPrivateApiClient.FromAccount(options, account);
 
         try
@@ -138,21 +143,39 @@ public sealed class GarminConnectorService(
         }
     }
 
-    public async Task RunIncrementalBackgroundAsync(string athleteId, CancellationToken cancellationToken)
+    public async Task RunIncrementalBackgroundAsync(Guid userId, CancellationToken cancellationToken)
     {
         try
         {
-            await RunIncrementalSyncAsync(athleteId, cancellationToken);
+            await RunIncrementalSyncAsync(userId, cancellationToken);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Garmin incremental background sync failed for athlete {AthleteId}", athleteId);
+            logger.LogError(ex, "Garmin incremental background sync failed for user {UserId}", userId);
         }
     }
 
-    private async Task<GarminSyncExecutionResult> RunSyncAsync(string athleteId, string syncType, DateTimeOffset windowStartUtc, DateTimeOffset windowEndUtc, CancellationToken cancellationToken)
+    public async Task RunIncrementalForAllUsersAsync(CancellationToken cancellationToken)
     {
-        var account = await GetRequiredAccountAsync(athleteId, cancellationToken);
+        var accounts = await dbContext.GarminConnectorAccounts
+            .Where(x => x.UserId != Guid.Empty && x.IsConnected && !x.IsPaused && x.AuthState == "Authenticated" && x.AthleteId != string.Empty)
+            .ToListAsync(cancellationToken);
+
+        foreach (var account in accounts)
+        {
+            await RunIncrementalBackgroundAsync(account.UserId, cancellationToken);
+        }
+    }
+
+    private async Task<GarminSyncExecutionResult> RunSyncAsync(Guid userId, string syncType, DateTimeOffset windowStartUtc, DateTimeOffset windowEndUtc, CancellationToken cancellationToken)
+    {
+        var account = await GetRequiredAccountAsync(userId, cancellationToken);
+        if (string.IsNullOrWhiteSpace(account.AthleteId))
+        {
+            throw new InvalidOperationException("Garmin connector is not linked to an athlete profile yet.");
+        }
+
+        var athleteId = account.AthleteId;
         if (account.IsPaused)
         {
             return new GarminSyncExecutionResult(account.Id, syncType, "Paused", account.LastSuccessfulSyncUtc, "Garmin sync is paused.");
@@ -180,12 +203,12 @@ public sealed class GarminConnectorService(
         var client = GarminPrivateApiClient.FromAccount(options, account);
         try
         {
-            await SyncActivitiesAsync(client, account, DateOnly.FromDateTime(windowStartUtc.UtcDateTime), DateOnly.FromDateTime(windowEndUtc.UtcDateTime), cancellationToken);
+            await SyncActivitiesAsync(client, account, syncJob, DateOnly.FromDateTime(windowStartUtc.UtcDateTime), DateOnly.FromDateTime(windowEndUtc.UtcDateTime), cancellationToken);
 
             var wellnessStart = syncType == "Backfill"
                 ? DateOnly.FromDateTime(windowStartUtc.UtcDateTime)
                 : DateOnly.FromDateTime(windowEndUtc.AddDays(-options.IncrementalWellnessLookbackDays).UtcDateTime);
-            await SyncWellnessAsync(client, account, wellnessStart, DateOnly.FromDateTime(windowEndUtc.UtcDateTime), cancellationToken);
+            await SyncWellnessAsync(client, account, syncJob, wellnessStart, DateOnly.FromDateTime(windowEndUtc.UtcDateTime), cancellationToken);
 
             await RecomputeAnalyticsAsync(athleteId, DateOnly.FromDateTime(windowStartUtc.UtcDateTime), DateOnly.FromDateTime(windowEndUtc.UtcDateTime), cancellationToken);
             await ProcessPublishingQueueAsync(client, account, cancellationToken);
@@ -216,9 +239,23 @@ public sealed class GarminConnectorService(
         }
     }
 
-    private async Task SyncActivitiesAsync(GarminPrivateApiClient client, GarminConnectorAccount account, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+    private async Task SyncActivitiesAsync(
+        GarminPrivateApiClient client,
+        GarminConnectorAccount account,
+        SyncJob syncJob,
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken)
     {
         var activities = await client.GetActivitiesByDateAsync(account, startDate, endDate, cancellationToken);
+        logger.LogInformation(
+            "Garmin backfill fetched {Count} activity summaries for athlete {AthleteId} between {StartDate} and {EndDate}",
+            activities.Count,
+            account.AthleteId,
+            startDate,
+            endDate);
+
+        var processed = 0;
         foreach (var node in activities)
         {
             if (node is not JsonObject summary)
@@ -255,21 +292,75 @@ public sealed class GarminConnectorService(
             await SyncLapsAndSplitsAsync(activity, detailNode, cancellationToken);
             await SyncDeviceMetadataAsync(activity, detailNode, cancellationToken);
             await SyncActivityFileAsync(client, account, activity, cancellationToken);
-        }
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+            processed += 1;
+            syncJob.Cursor = $"activities:{processed}/{activities.Count}:{externalId}";
+            syncJob.UpdatedUtc = DateTimeOffset.UtcNow;
+            logger.LogInformation(
+                "Garmin backfill processed activity {Processed}/{Total} for athlete {AthleteId}: {ExternalId}",
+                processed,
+                activities.Count,
+                account.AthleteId,
+                externalId);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 
-    private async Task SyncWellnessAsync(GarminPrivateApiClient client, GarminConnectorAccount account, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+    private async Task SyncWellnessAsync(
+        GarminPrivateApiClient client,
+        GarminConnectorAccount account,
+        SyncJob syncJob,
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken)
     {
-        var bodyBatteryNode = await client.GetBodyBatteryAsync(account, startDate, endDate, cancellationToken);
+        JsonNode? bodyBatteryNode = null;
+        try
+        {
+            bodyBatteryNode = await client.GetBodyBatteryAsync(account, startDate, endDate, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Garmin body battery import failed for athlete {AthleteId} between {StartDate} and {EndDate}", account.AthleteId, startDate, endDate);
+        }
+
         var bodyBatteryLookup = BuildBodyBatteryLookup(bodyBatteryNode);
+        var totalDays = endDate.DayNumber - startDate.DayNumber + 1;
+        var processedDays = 0;
 
         for (var day = startDate; day <= endDate; day = day.AddDays(1))
         {
-            var sleepNode = await client.GetSleepDataAsync(account, day, cancellationToken) as JsonObject;
-            var rhrNode = await client.GetRestingHeartRateDataAsync(account, day, cancellationToken) as JsonNode;
-            var stressNode = await client.GetStressDataAsync(account, day, cancellationToken) as JsonObject;
+            JsonObject? sleepNode = null;
+            JsonNode? rhrNode = null;
+            JsonObject? stressNode = null;
+
+            try
+            {
+                sleepNode = await client.GetSleepDataAsync(account, day, cancellationToken) as JsonObject;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Garmin sleep import failed for athlete {AthleteId} on {Day}", account.AthleteId, day);
+            }
+
+            try
+            {
+                rhrNode = await client.GetRestingHeartRateDataAsync(account, day, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Garmin resting heart rate import failed for athlete {AthleteId} on {Day}", account.AthleteId, day);
+            }
+
+            try
+            {
+                stressNode = await client.GetStressDataAsync(account, day, cancellationToken) as JsonObject;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Garmin stress import failed for athlete {AthleteId} on {Day}", account.AthleteId, day);
+            }
+
             bodyBatteryLookup.TryGetValue(day, out var bodyBatteryNodeForDay);
 
             UpsertSleep(account.AthleteId, day, sleepNode);
@@ -277,9 +368,12 @@ public sealed class GarminConnectorService(
             UpsertStress(account.AthleteId, day, stressNode);
             UpsertBodyBattery(account.AthleteId, day, bodyBatteryNodeForDay);
             UpsertWellnessSummary(account.AthleteId, day);
-        }
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+            processedDays += 1;
+            syncJob.Cursor = $"wellness:{processedDays}/{totalDays}:{day:yyyy-MM-dd}";
+            syncJob.UpdatedUtc = DateTimeOffset.UtcNow;
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 
     private async Task ProcessPublishingQueueAsync(GarminPrivateApiClient client, GarminConnectorAccount account, CancellationToken cancellationToken)
@@ -737,9 +831,9 @@ public sealed class GarminConnectorService(
         };
     }
 
-    private async Task<GarminConnectorAccount> GetOrCreateAccountAsync(string athleteId, string email, bool isChinaAccount, CancellationToken cancellationToken)
+    private async Task<GarminConnectorAccount> GetOrCreateAccountAsync(Guid userId, string email, bool isChinaAccount, CancellationToken cancellationToken)
     {
-        var account = await dbContext.GarminConnectorAccounts.FirstOrDefaultAsync(x => x.AthleteId == athleteId, cancellationToken);
+        var account = await dbContext.GarminConnectorAccounts.FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
         if (account is not null)
         {
             return account;
@@ -747,8 +841,8 @@ public sealed class GarminConnectorService(
 
         account = new GarminConnectorAccount
         {
-            AthleteId = athleteId,
-            ExternalAthleteId = athleteId,
+            UserId = userId,
+            ExternalAthleteId = string.Empty,
             Email = email,
             Domain = isChinaAccount ? options.ChinaDomain : options.Domain,
             IsChinaAccount = isChinaAccount,
@@ -761,15 +855,23 @@ public sealed class GarminConnectorService(
         return account;
     }
 
-    private async Task<GarminConnectorAccount> GetRequiredAccountAsync(string athleteId, CancellationToken cancellationToken)
+    private async Task<GarminConnectorAccount> GetRequiredAccountAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        return await dbContext.GarminConnectorAccounts.FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken)
+            ?? throw new InvalidOperationException($"Garmin connector account for user '{userId}' was not found.");
+    }
+
+    private async Task<GarminConnectorAccount> GetRequiredAccountForAthleteAsync(string athleteId, CancellationToken cancellationToken)
     {
         return await dbContext.GarminConnectorAccounts.FirstOrDefaultAsync(x => x.AthleteId == athleteId, cancellationToken)
             ?? throw new InvalidOperationException($"Garmin connector account for athlete '{athleteId}' was not found.");
     }
 
-    private static void ApplyAuthenticatedState(GarminConnectorAccount account, GarminLoginAttemptResult result)
+    private async Task ApplyAuthenticatedStateAsync(GarminConnectorAccount account, GarminLoginAttemptResult result, CancellationToken cancellationToken)
     {
         var authenticatedState = result.AuthenticatedState ?? throw new InvalidOperationException("Garmin authenticated state was missing.");
+        var user = await dbContext.AppUsers.FirstOrDefaultAsync(x => x.UserId == account.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"User {account.UserId} was not found.");
         account.Domain = authenticatedState.Domain;
         account.OAuthConsumerKey = authenticatedState.OAuthConsumerKey;
         account.OAuthConsumerSecret = authenticatedState.OAuthConsumerSecret;
@@ -785,6 +887,7 @@ public sealed class GarminConnectorService(
         account.FullName = ReadString(result.Profile, "fullName");
         account.ExternalAthleteId = ReadString(result.Profile, "profileId", account.ExternalAthleteId);
         account.MeasurementSystem = result.Settings?["userData"]?["measurementSystem"]?.GetValue<string>() ?? account.MeasurementSystem;
+        account.AthleteId = await EnsureAthleteProfileAsync(user, result, cancellationToken);
         account.AuthState = "Authenticated";
         account.Status = "Connected";
         account.IsConnected = true;
@@ -794,6 +897,92 @@ public sealed class GarminConnectorService(
         account.LastFailureCode = string.Empty;
         account.LastFailureMessage = string.Empty;
         account.UpdatedUtc = DateTimeOffset.UtcNow;
+    }
+
+    private async Task<string> EnsureAthleteProfileAsync(AppUser user, GarminLoginAttemptResult result, CancellationToken cancellationToken)
+    {
+        var athleteId = string.IsNullOrWhiteSpace(user.AthleteId) ? $"athlete-{user.UserId:N}" : user.AthleteId;
+        var profile = await dbContext.AthleteProfiles.FirstOrDefaultAsync(x => x.AthleteId == athleteId, cancellationToken);
+        var measurementSystem = result.Settings?["userData"]?["measurementSystem"]?.GetValue<string>() ?? "Metric";
+        var timeZone = ReadString(result.Settings?["userData"] as JsonObject, "timeZone", "UTC");
+        var location = ReadString(result.Profile, "location", string.Empty);
+
+        if (profile is null)
+        {
+            profile = new AthleteProfile
+            {
+                AthleteId = athleteId,
+                DisplayName = ReadString(result.Profile, "displayName", user.Email),
+                PrimarySport = "Triathlon",
+                Goal = "Build toward upcoming endurance goals with Garmin-linked analytics.",
+                Location = location,
+                Bio = string.Empty,
+                Units = measurementSystem,
+                TimeZone = string.IsNullOrWhiteSpace(timeZone) ? "UTC" : timeZone,
+                GarminConnected = true
+            };
+            dbContext.AthleteProfiles.Add(profile);
+        }
+        else
+        {
+            profile.DisplayName = ReadString(result.Profile, "displayName", profile.DisplayName);
+            profile.Location = location;
+            profile.Units = measurementSystem;
+            profile.TimeZone = string.IsNullOrWhiteSpace(timeZone) ? profile.TimeZone : timeZone;
+            profile.GarminConnected = true;
+            profile.UpdatedUtc = DateTimeOffset.UtcNow;
+        }
+
+        user.AthleteId = athleteId;
+        user.UpdatedUtc = DateTimeOffset.UtcNow;
+
+        await EnsureBootstrapAnalyticsAsync(athleteId, cancellationToken);
+        await EnsureBootstrapPlanAsync(athleteId, cancellationToken);
+
+        return athleteId;
+    }
+
+    private async Task EnsureBootstrapAnalyticsAsync(string athleteId, CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        if (await dbContext.AnalyticsSnapshots.AnyAsync(x => x.AthleteId == athleteId && x.Day == today, cancellationToken))
+        {
+            return;
+        }
+
+        dbContext.AnalyticsSnapshots.Add(new AthleteAnalyticsSnapshot
+        {
+            AthleteId = athleteId,
+            Day = today,
+            PlannedLoad = 0,
+            CompletedLoad = 0,
+            Fitness = 0,
+            Fatigue = 0,
+            Form = 0,
+            Readiness = 0,
+            CompliancePercent = 0
+        });
+    }
+
+    private async Task EnsureBootstrapPlanAsync(string athleteId, CancellationToken cancellationToken)
+    {
+        var weekStart = StartOfWeek(DateOnly.FromDateTime(DateTime.UtcNow));
+        if (await dbContext.WeeklyPlans.AnyAsync(x => x.AthleteId == athleteId && x.WeekStart == weekStart && x.IsCurrent, cancellationToken))
+        {
+            return;
+        }
+
+        dbContext.WeeklyPlans.Add(new WeeklyPlan
+        {
+            AthleteId = athleteId,
+            WeekStart = weekStart,
+            Status = "Draft",
+            Summary = "Imported Garmin data will shape the first generated plan.",
+            PlannedLoad = 0,
+            Version = 1,
+            IsCurrent = true,
+            Rationale = "Bootstrap plan placeholder after Garmin connection."
+        });
     }
 
     private static void MarkFailure(GarminConnectorAccount account, string code, string message)
@@ -807,7 +996,7 @@ public sealed class GarminConnectorService(
     private static void MapActivitySummary(ImportedActivity activity, JsonObject summary)
     {
         activity.Sport = ReadActivitySport(summary);
-        activity.ActivityType = ReadString(summary["activityTypeDTO"] as JsonObject, "typeKey", activity.ActivityType);
+        activity.ActivityType = ReadActivityType(summary, activity.ActivityType);
         activity.Title = ReadString(summary, "activityName", activity.Title);
         activity.StartedUtc = ReadDateTimeOffset(summary, "startTimeGMT", activity.StartedUtc);
         activity.StartedLocal = ReadNullableDateTimeOffset(summary, "startTimeLocal");
@@ -884,7 +1073,45 @@ public sealed class GarminConnectorService(
 
     private static string ReadActivitySport(JsonObject? node)
     {
-        return ReadString(node?["activityTypeDTO"] as JsonObject, "typeKey", "unknown");
+        var typeKey = ReadActivityType(node, string.Empty);
+        if (!string.IsNullOrWhiteSpace(typeKey))
+        {
+            return typeKey;
+        }
+
+        var sportTypeId = ReadNullableInt(node, "sportTypeId");
+        return sportTypeId switch
+        {
+            1 => "running",
+            2 => "cycling",
+            3 => "transition",
+            4 => "fitness_equipment",
+            5 => "swimming",
+            6 => "walking",
+            7 => "sedentary",
+            8 => "all",
+            9 => "other",
+            10 => "hiking",
+            11 => "multisport",
+            _ => "unknown"
+        };
+    }
+
+    private static string ReadActivityType(JsonObject? node, string fallback)
+    {
+        var fromDto = ReadString(node?["activityTypeDTO"] as JsonObject, "typeKey", string.Empty);
+        if (!string.IsNullOrWhiteSpace(fromDto))
+        {
+            return fromDto;
+        }
+
+        var fromActivityType = ReadString(node?["activityType"] as JsonObject, "typeKey", string.Empty);
+        if (!string.IsNullOrWhiteSpace(fromActivityType))
+        {
+            return fromActivityType;
+        }
+
+        return fallback;
     }
 
     private static string ReadString(JsonObject? node, string propertyName, string fallback = "")
@@ -1050,5 +1277,11 @@ public sealed class GarminConnectorService(
         }
 
         return 1000m / speed.Value;
+    }
+
+    private static DateOnly StartOfWeek(DateOnly today)
+    {
+        var diff = ((int)today.DayOfWeek + 6) % 7;
+        return today.AddDays(-diff);
     }
 }

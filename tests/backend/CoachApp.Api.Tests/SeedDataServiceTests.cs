@@ -16,6 +16,7 @@ public sealed class SeedDataServiceTests
             .Options;
 
         await using var dbContext = new AppDbContext(options);
+        await dbContext.Database.EnsureCreatedAsync();
         var service = new SeedDataService(
             dbContext,
             Options.Create(new SeedOptions { Enabled = true, ResetDatabaseOnStartup = false }));
@@ -28,6 +29,7 @@ public sealed class SeedDataServiceTests
         dbContext.WeeklyPlans.Should().HaveCount(2);
         dbContext.PlannedWorkouts.Should().HaveCount(7);
         dbContext.GarminConnectorAccounts.Should().ContainSingle();
+        dbContext.AppUsers.Should().ContainSingle();
         dbContext.AthleteProfiles.Should().ContainSingle();
         dbContext.AthleteGoals.Should().HaveCount(2);
         dbContext.AthleteEvents.Should().HaveCount(2);
@@ -49,6 +51,7 @@ public sealed class SeedDataServiceTests
             .Options;
 
         await using var dbContext = new AppDbContext(options);
+        await dbContext.Database.EnsureCreatedAsync();
         var service = new SeedDataService(
             dbContext,
             Options.Create(new SeedOptions { Enabled = true, ResetDatabaseOnStartup = false }));

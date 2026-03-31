@@ -13,6 +13,7 @@ internal static class TestDatabaseFactory
             .Options;
 
         var dbContext = new AppDbContext(options);
+        await dbContext.Database.EnsureCreatedAsync();
         var seeder = new SeedDataService(
             dbContext,
             Options.Create(new SeedOptions { Enabled = true, ResetDatabaseOnStartup = false }));

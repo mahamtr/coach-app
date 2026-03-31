@@ -2,12 +2,14 @@ namespace CoachApp.Modules.Connectors.Application.Services;
 
 public interface IGarminConnectorService
 {
-    Task<GarminLoginResult> StartLoginAsync(string athleteId, string email, string password, bool isChinaAccount, CancellationToken cancellationToken);
-    Task<GarminLoginResult> CompleteMfaAsync(string athleteId, string code, CancellationToken cancellationToken);
-    Task<GarminSyncExecutionResult> RunBackfillAsync(string athleteId, CancellationToken cancellationToken);
-    Task<GarminSyncExecutionResult> RunIncrementalSyncAsync(string athleteId, CancellationToken cancellationToken);
-    Task<GarminPauseResult> SetPausedAsync(string athleteId, bool isPaused, CancellationToken cancellationToken);
-    Task<GarminPublishingExecutionResult> RetryPublishingJobAsync(Guid publishingJobId, CancellationToken cancellationToken);
+    Task<GarminLoginResult> StartLoginAsync(Guid userId, string email, string password, bool isChinaAccount, CancellationToken cancellationToken);
+    Task<GarminLoginResult> CompleteMfaAsync(Guid userId, string code, CancellationToken cancellationToken);
+    Task<GarminSyncExecutionResult> RunBackfillAsync(Guid userId, CancellationToken cancellationToken);
+    Task<GarminSyncExecutionResult> RunIncrementalSyncAsync(Guid userId, CancellationToken cancellationToken);
+    Task<GarminPauseResult> SetPausedAsync(Guid userId, bool isPaused, CancellationToken cancellationToken);
+    Task<GarminPublishingExecutionResult> RetryPublishingJobAsync(Guid publishingJobId, Guid userId, CancellationToken cancellationToken);
+    Task RunIncrementalBackgroundAsync(Guid userId, CancellationToken cancellationToken);
+    Task RunIncrementalForAllUsersAsync(CancellationToken cancellationToken);
 }
 
 public sealed record GarminLoginResult(

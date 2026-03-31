@@ -33,4 +33,21 @@ public sealed class ImportedActivityRepository(AppDbContext dbContext) : IImport
                         plannedWorkoutIds.Contains(x.PlannedWorkoutId))
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<ImportedActivity>> ListForAthleteInDateRangeAsync(
+        string athleteId,
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken = default)
+    {
+        var startUtc = startDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var endExclusiveUtc = endDate.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+        return await dbContext.Activities
+            .Where(x => x.AthleteId == athleteId &&
+                        x.StartedUtc >= startUtc &&
+                        x.StartedUtc < endExclusiveUtc)
+            .OrderBy(x => x.StartedUtc)
+            .ToListAsync(cancellationToken);
+    }
 }

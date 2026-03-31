@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { DashboardScreen } from '../features/dashboard';
 import { CalendarScreen } from '../features/calendar';
 import { WorkoutDetailScreen } from '../features/workouts';
@@ -13,6 +13,12 @@ import { AvailabilityScreen } from '../features/availability';
 import { ConnectorsScreen } from '../features/connectors';
 import { ProfileScreen } from '../features/profile';
 import { MoreScreen } from '../features/more';
+import { AuthScreen, SessionBootstrapScreen } from '../features/auth';
+import { ConnectorSelectionScreen, GarminAuthScreen, InitialSyncScreen } from '../features/onboarding';
+import { authApi } from '../lib/api/authApi';
+import { apiClient } from '../lib/api/apiClient';
+import { clearStoredAccessToken, getStoredAccessToken, setStoredAccessToken } from '../lib/auth/sessionStore';
+import { connectorsApi } from '../lib/api/connectorsApi';
 
 const desktopNavItems = [
   { key: 'dashboard', label: 'Dashboard', shortLabel: 'Home' },
@@ -42,9 +48,269 @@ const moreNavItems = [
   { key: 'profile', label: 'Profile', subtitle: 'Athlete settings and personal context' },
 ];
 
+const INITIAL_ROUTE = { name: 'dashboard' };
+
 export default function AppRoot() {
+  const [route, setRoute] = useState(INITIAL_ROUTE);
+  const [authMode, setAuthMode] = useState('login');
+  const [bootstrapState, setBootstrapState] = useState({ phase: 'bootstrapping' });
+  const [authPending, setAuthPending] = useState(false);
+  const [authError, setAuthError] = useState(null);
+  const [garminStep, setGarminStep] = useState('credentials');
+  const [garminPending, setGarminPending] = useState(false);
+  const [garminError, setGarminError] = useState(null);
+  const [connectorsState, setConnectorsState] = useState({ data: null, loading: false, error: null });
+  const [syncAutoStart, setSyncAutoStart] = useState(false);
+
+  const loadSession = useCallback(async () => {
+    setBootstrapState({ phase: 'bootstrapping' });
+    const token = await getStoredAccessToken();
+    if (!token) {
+      apiClient.setAccessToken(null);
+      setBootstrapState({ phase: 'unauthenticated' });
+      return;
+    }
+
+    apiClient.setAccessToken(token);
+
+    try {
+      const currentUser = await authApi.me();
+      const connectors = await connectorsApi.getConnectors().catch(() => ({ connectors: [], publishing: [] }));
+      setConnectorsState({ data: connectors, loading: false, error: null });
+      setBootstrapState({ phase: determinePhase(currentUser, connectors), token, currentUser });
+    }
+    catch (error) {
+      await clearStoredAccessToken();
+      apiClient.setAccessToken(null);
+      setBootstrapState({ phase: 'unauthenticated' });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSession();
+  }, [loadSession]);
+
+  useEffect(() => {
+    if (bootstrapState.phase !== 'syncing') {
+      return undefined;
+    }
+
+    const interval = setInterval(async () => {
+      try {
+        const currentUser = await authApi.me();
+        const connectors = await connectorsApi.getConnectors();
+        setConnectorsState({ data: connectors, loading: false, error: null });
+        const nextPhase = determinePhase(currentUser, connectors);
+        setBootstrapState((current) => ({ ...current, currentUser, phase: nextPhase }));
+        if (nextPhase !== 'syncing') {
+          setSyncAutoStart(false);
+        }
+      }
+      catch (error) {
+        setConnectorsState((current) => ({ ...current, error }));
+      }
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [bootstrapState]);
+
+  const refreshConnectors = useCallback(async () => {
+    setConnectorsState((current) => ({ ...current, loading: true, error: null }));
+    try {
+      const data = await connectorsApi.getConnectors();
+      setConnectorsState({ data, loading: false, error: null });
+      return data;
+    }
+    catch (error) {
+      setConnectorsState({ data: null, loading: false, error });
+      throw error;
+    }
+  }, []);
+
+  const handleAuthResult = useCallback(async (result) => {
+    apiClient.setAccessToken(result.accessToken);
+    await setStoredAccessToken(result.accessToken);
+    const currentUser = await authApi.me();
+    const connectors = await connectorsApi.getConnectors().catch(() => ({ connectors: [], publishing: [] }));
+    setConnectorsState({ data: connectors, loading: false, error: null });
+    setBootstrapState({ phase: determinePhase(currentUser, connectors), token: result.accessToken, currentUser });
+  }, []);
+
+  const handleSignUp = useCallback(async (email, password) => {
+    setAuthPending(true);
+    setAuthError(null);
+    try {
+      const result = await authApi.signUp(email, password);
+      await handleAuthResult(result);
+    }
+    catch (error) {
+      setAuthError(error);
+    }
+    finally {
+      setAuthPending(false);
+    }
+  }, [handleAuthResult]);
+
+  const handleLogin = useCallback(async (email, password) => {
+    setAuthPending(true);
+    setAuthError(null);
+    try {
+      const result = await authApi.login(email, password);
+      await handleAuthResult(result);
+    }
+    catch (error) {
+      setAuthError(error);
+    }
+    finally {
+      setAuthPending(false);
+    }
+  }, [handleAuthResult]);
+
+  const handleGarminCredentials = useCallback(async (email, password) => {
+    setGarminPending(true);
+    setGarminError(null);
+    try {
+      const result = await connectorsApi.loginGarmin(email, password);
+      if (result.requiresMfa) {
+        setGarminStep('mfa');
+        return;
+      }
+
+      const currentUser = await authApi.me();
+      const connectors = await refreshConnectors();
+      setSyncAutoStart(true);
+      setBootstrapState((current) => ({
+        ...current,
+        currentUser,
+        phase: determinePhase(currentUser, connectors),
+      }));
+    }
+    catch (error) {
+      setGarminError(error);
+    }
+    finally {
+      setGarminPending(false);
+    }
+  }, [refreshConnectors]);
+
+  const handleGarminMfa = useCallback(async (code) => {
+    setGarminPending(true);
+    setGarminError(null);
+    try {
+      await connectorsApi.completeGarminMfa(code);
+      const currentUser = await authApi.me();
+      const connectors = await refreshConnectors();
+      setSyncAutoStart(true);
+      setBootstrapState((current) => ({
+        ...current,
+        currentUser,
+        phase: determinePhase(currentUser, connectors),
+      }));
+    }
+    catch (error) {
+      setGarminError(error);
+    }
+    finally {
+      setGarminPending(false);
+    }
+  }, [refreshConnectors]);
+
+  const startBackfill = useCallback(async () => {
+    setConnectorsState((current) => ({ ...current, loading: true, error: null }));
+    try {
+      const request = connectorsApi.backfill();
+      refreshConnectors().catch(() => null);
+      await request;
+      const latest = await refreshConnectors();
+      const currentUser = await authApi.me();
+      const nextPhase = determinePhase(currentUser, latest);
+      setBootstrapState((current) => ({ ...current, currentUser, phase: nextPhase }));
+      if (nextPhase !== 'syncing') {
+        setSyncAutoStart(false);
+      }
+    }
+    catch (error) {
+      setConnectorsState((current) => ({ ...current, loading: false, error }));
+      throw error;
+    }
+  }, [refreshConnectors]);
+
+  const renderContent = () => {
+    if (bootstrapState.phase === 'bootstrapping') {
+      return <SessionBootstrapScreen />;
+    }
+
+    if (bootstrapState.phase === 'unauthenticated') {
+      return (
+        <AuthScreen
+          mode={authMode}
+          loading={authPending}
+          error={authError}
+          onLogin={handleLogin}
+          onSignUp={handleSignUp}
+          onSwitchMode={() => {
+            setAuthError(null);
+            setAuthMode((current) => current === 'login' ? 'signup' : 'login');
+          }}
+        />
+      );
+    }
+
+    if (bootstrapState.phase === 'connector-selection') {
+      return <ConnectorSelectionScreen onSelectGarmin={() => {
+        setGarminError(null);
+        setGarminStep('credentials');
+        setBootstrapState((current) => ({ ...current, phase: 'garmin-auth' }));
+      }} />;
+    }
+
+    if (bootstrapState.phase === 'garmin-auth') {
+      return (
+        <GarminAuthScreen
+          step={garminStep}
+          loading={garminPending}
+          error={garminError}
+          onSubmitCredentials={handleGarminCredentials}
+          onSubmitMfa={handleGarminMfa}
+          onBack={() => {
+            setGarminError(null);
+            setGarminStep('credentials');
+            setBootstrapState((current) => ({ ...current, phase: 'connector-selection' }));
+          }}
+        />
+      );
+    }
+
+    if (bootstrapState.phase === 'syncing') {
+      return (
+        <InitialSyncScreen
+          connectors={connectorsState.data}
+          loading={connectorsState.loading}
+          error={connectorsState.error}
+          autoStart={syncAutoStart}
+          onStartBackfill={startBackfill}
+          onRetry={startBackfill}
+          onCompleted={() => {
+            setSyncAutoStart(false);
+            setBootstrapState((current) => ({ ...current, phase: 'app' }));
+          }}
+        />
+      );
+    }
+
+    return <AuthenticatedShell route={route} setRoute={setRoute} />;
+  };
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="light" />
+      {renderContent()}
+    </View>
+  );
+}
+
+function AuthenticatedShell({ route, setRoute }) {
   const { width } = useWindowDimensions();
-  const [route, setRoute] = useState({ name: 'dashboard' });
   const isWide = width >= 1100;
 
   const content = useMemo(() => {
@@ -88,27 +354,45 @@ export default function AppRoot() {
       case 'more':
         return <MoreScreen items={moreNavItems} onNavigate={(name) => setRoute({ name })} />;
       default:
-        return <DashboardScreen onOpenWorkout={(workoutId) => setRoute({ name: 'workoutDetail', workoutId })} onOpenPlanning={() => setRoute({ name: 'planning' })} onOpenConnectors={() => setRoute({ name: 'connectors' })} />;
+        return (
+          <DashboardScreen
+            onOpenWorkout={(workoutId) => setRoute({ name: 'workoutDetail', workoutId })}
+            onOpenPlanning={() => setRoute({ name: 'planning' })}
+            onOpenConnectors={() => setRoute({ name: 'connectors' })}
+          />
+        );
     }
-  }, [route]);
+  }, [route, setRoute]);
 
-  return (
-    <View style={styles.root}>
-      <StatusBar style="light" />
-      {isWide ? (
-        <View style={styles.desktopLayout}>
-          <NavRail route={route} onNavigate={setRoute} />
-          <View style={styles.content}>{content}</View>
-        </View>
-      ) : (
-        <View style={styles.mobileLayout}>
-          <MobileHeader route={route} onNavigate={setRoute} />
-          <View style={styles.content}>{content}</View>
-          <NavTabs route={route} onNavigate={setRoute} />
-        </View>
-      )}
+  return isWide ? (
+    <View style={styles.desktopLayout}>
+      <NavRail route={route} onNavigate={setRoute} />
+      <View style={styles.content}>{content}</View>
+    </View>
+  ) : (
+    <View style={styles.mobileLayout}>
+      <MobileHeader route={route} onNavigate={setRoute} />
+      <View style={styles.content}>{content}</View>
+      <NavTabs route={route} onNavigate={setRoute} />
     </View>
   );
+}
+
+function determinePhase(currentUser, connectors) {
+  if (!currentUser) {
+    return 'unauthenticated';
+  }
+
+  const connector = connectors?.connectors?.[0] ?? null;
+  if (!currentUser.hasAthleteProfile) {
+    return connector?.authState === 'MfaRequired' ? 'garmin-auth' : 'connector-selection';
+  }
+
+  if (connector && !connector.lastSuccessfulSyncUtc) {
+    return 'syncing';
+  }
+
+  return 'app';
 }
 
 function MobileHeader({ route, onNavigate }) {
@@ -224,6 +508,9 @@ const styles = StyleSheet.create({
   mobileLayout: {
     flex: 1,
   },
+  content: {
+    flex: 1,
+  },
   mobileHeader: {
     paddingHorizontal: 16,
     paddingTop: 14,
@@ -260,69 +547,67 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   rail: {
-    width: 280,
-    backgroundColor: '#08111f',
+    width: 272,
     borderRightWidth: 1,
     borderRightColor: '#111827',
-    padding: 20,
+    backgroundColor: '#08111f',
+    padding: 24,
     gap: 16,
   },
   railTitle: {
-    color: '#fff',
-    fontSize: 28,
-    fontWeight: '700',
+    color: '#ffffff',
+    fontSize: 20,
+    fontWeight: '800',
   },
   railSubtitle: {
-    color: '#9ca3af',
+    color: '#94a3b8',
     fontSize: 13,
     lineHeight: 18,
   },
   navStack: {
-    gap: 8,
+    gap: 10,
   },
   navButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
     borderRadius: 18,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     backgroundColor: '#0f172a',
+    borderWidth: 1,
+    borderColor: '#172033',
   },
   navButtonActive: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#14213d',
+    borderColor: '#3b82f6',
   },
   navButtonCompact: {
     flex: 1,
     minWidth: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-    borderRadius: 16,
-  },
-  navLabel: {
-    color: '#d1d5db',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  navLabelActive: {
-    color: '#04130d',
-  },
-  navLabelCompact: {
-    textAlign: 'center',
-    fontSize: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 14,
   },
   navPressed: {
-    opacity: 0.85,
+    opacity: 0.82,
   },
-  content: {
-    flex: 1,
+  navLabel: {
+    color: '#cbd5e1',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  navLabelActive: {
+    color: '#ffffff',
+  },
+  navLabelCompact: {
+    fontSize: 12,
+    textAlign: 'center',
   },
   tabs: {
     flexDirection: 'row',
     gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
     borderTopWidth: 1,
     borderTopColor: '#111827',
     backgroundColor: '#08111f',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
   },
 });

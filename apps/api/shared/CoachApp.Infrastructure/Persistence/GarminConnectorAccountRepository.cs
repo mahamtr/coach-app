@@ -21,4 +21,16 @@ public sealed class GarminConnectorAccountRepository(AppDbContext dbContext) : I
             .OrderByDescending(x => x.LastSuccessfulSyncUtc)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<GarminConnectorAccount?> GetForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return dbContext.GarminConnectorAccounts.FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<GarminConnectorAccount>> ListConnectedAsync(CancellationToken cancellationToken = default)
+    {
+        return await dbContext.GarminConnectorAccounts
+            .Where(x => x.UserId != Guid.Empty && x.IsConnected && !x.IsPaused && x.AuthState == "Authenticated" && x.AthleteId != string.Empty)
+            .ToListAsync(cancellationToken);
+    }
 }

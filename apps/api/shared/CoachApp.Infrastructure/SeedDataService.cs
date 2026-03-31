@@ -16,28 +16,10 @@ public sealed class SeedDataService(
     AppDbContext dbContext,
     IOptions<SeedOptions> seedOptions)
 {
-    public async Task EnsureDatabaseAsync(CancellationToken cancellationToken = default)
-    {
-        if (seedOptions.Value.ResetDatabaseOnStartup)
-        {
-            await dbContext.Database.EnsureDeletedAsync(cancellationToken);
-        }
-
-        await dbContext.Database.EnsureCreatedAsync(cancellationToken);
-    }
-
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        await EnsureDatabaseAsync(cancellationToken);
-
         if (!seedOptions.Value.Enabled)
         {
-            if (!await dbContext.AthleteProfiles.AnyAsync(cancellationToken))
-            {
-                SeedBootstrapData();
-                await dbContext.SaveChangesAsync(cancellationToken);
-            }
-
             return;
         }
 
@@ -47,8 +29,18 @@ public sealed class SeedDataService(
         }
 
         const string athleteId = "athlete-demo";
+        var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var monday = StartOfWeek(today);
+
+        dbContext.AppUsers.Add(new AppUser
+        {
+            UserId = userId,
+            Email = "alex@example.com",
+            PasswordHash = "seed",
+            PasswordSalt = "seed",
+            AthleteId = athleteId
+        });
 
         var profile = new AthleteProfile
         {
@@ -66,6 +58,7 @@ public sealed class SeedDataService(
 
         dbContext.GarminConnectorAccounts.Add(new GarminConnectorAccount
         {
+            UserId = userId,
             AthleteId = athleteId,
             ExternalAthleteId = athleteId,
             Email = "alex@example.com",
@@ -281,63 +274,6 @@ public sealed class SeedDataService(
             });
 
         await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    private void SeedBootstrapData()
-    {
-        const string athleteId = "athlete-demo";
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
-        dbContext.AthleteProfiles.Add(new AthleteProfile
-        {
-            AthleteId = athleteId,
-            DisplayName = "Demo Athlete",
-            PrimarySport = "Triathlon",
-            Goal = "Connect Garmin to start importing real training data.",
-            Location = string.Empty,
-            Bio = string.Empty,
-            Units = "Metric",
-            TimeZone = "Europe/Berlin",
-            GarminConnected = false
-        });
-
-        dbContext.GarminConnectorAccounts.Add(new GarminConnectorAccount
-        {
-            AthleteId = athleteId,
-            ExternalAthleteId = athleteId,
-            Email = string.Empty,
-            Status = "NotConnected",
-            AuthState = "Disconnected",
-            IsConnected = false,
-            IsPaused = false,
-            CapabilitySummary = "activities, wellness, workouts, plans"
-        });
-
-        dbContext.AnalyticsSnapshots.Add(new AthleteAnalyticsSnapshot
-        {
-            AthleteId = athleteId,
-            Day = today,
-            PlannedLoad = 0,
-            CompletedLoad = 0,
-            Fitness = 0,
-            Fatigue = 0,
-            Form = 0,
-            Readiness = 0,
-            CompliancePercent = 0
-        });
-
-        dbContext.WeeklyPlans.Add(new WeeklyPlan
-        {
-            AthleteId = athleteId,
-            WeekStart = StartOfWeek(today),
-            Status = "Draft",
-            Summary = "Connect Garmin to generate your first real plan.",
-            PlannedLoad = 0,
-            Version = 1,
-            IsCurrent = true,
-            IsApproved = false,
-            Rationale = "Bootstrap plan placeholder until imported history is available."
-        });
     }
 
     private static DateOnly StartOfWeek(DateOnly today)

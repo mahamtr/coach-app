@@ -4,7 +4,8 @@ namespace CoachApp.Modules.Connectors;
 
 public sealed class GarminConnectorAccount : Entity
 {
-    public required string AthleteId { get; set; }
+    public Guid UserId { get; set; }
+    public string AthleteId { get; set; } = string.Empty;
     public required string ExternalAthleteId { get; set; }
     public required string Email { get; set; }
     public string Domain { get; set; } = "garmin.com";

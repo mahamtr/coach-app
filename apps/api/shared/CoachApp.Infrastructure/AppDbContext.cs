@@ -14,6 +14,8 @@ namespace CoachApp.Infrastructure;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<AthleteProfile> AthleteProfiles => Set<AthleteProfile>();
+    public DbSet<AppUser> AppUsers => Set<AppUser>();
+    public DbSet<AppUserSession> AppUserSessions => Set<AppUserSession>();
     public DbSet<ImportedActivity> Activities => Set<ImportedActivity>();
     public DbSet<ImportedActivityFile> ActivityFiles => Set<ImportedActivityFile>();
     public DbSet<ImportedActivityLap> ActivityLaps => Set<ImportedActivityLap>();
@@ -41,6 +43,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AthleteProfile>().HasIndex(x => x.AthleteId).IsUnique();
+        modelBuilder.Entity<AppUser>().HasIndex(x => x.UserId).IsUnique();
+        modelBuilder.Entity<AppUser>().HasIndex(x => x.Email).IsUnique();
+        modelBuilder.Entity<AppUser>().HasIndex(x => x.SupabaseUserId);
+        modelBuilder.Entity<AppUserSession>().HasIndex(x => x.TokenHash).IsUnique();
+        modelBuilder.Entity<AppUserSession>().HasIndex(x => new { x.UserId, x.ExpiresUtc });
         modelBuilder.Entity<ImportedActivity>().HasIndex(x => x.ExternalId).IsUnique();
         modelBuilder.Entity<ImportedActivity>().HasIndex(x => new { x.AthleteId, x.StartedUtc });
         modelBuilder.Entity<ImportedActivityFile>().HasIndex(x => new { x.ImportedActivityId, x.IsPrimary });
@@ -64,7 +71,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<ChatMessage>().HasIndex(x => x.ChatThreadId);
         modelBuilder.Entity<PublishingJob>().HasIndex(x => new { x.AthleteId, x.TargetId });
         modelBuilder.Entity<SyncJob>().HasIndex(x => new { x.AthleteId, x.ConnectorName, x.SyncType, x.CreatedUtc });
-        modelBuilder.Entity<GarminConnectorAccount>().HasIndex(x => x.AthleteId).IsUnique();
+        modelBuilder.Entity<GarminConnectorAccount>().HasIndex(x => x.AthleteId);
         modelBuilder.Entity<GarminConnectorAccount>().HasIndex(x => x.ExternalAthleteId);
+        modelBuilder.Entity<GarminConnectorAccount>().HasIndex(x => x.UserId).IsUnique();
     }
 }

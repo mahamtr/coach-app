@@ -3,7 +3,7 @@ using MediatR;
 
 namespace CoachApp.Modules.Activities.Application.ActivityDetails;
 
-public sealed record GetActivityDetailQuery(Guid ActivityId) : IRequest<ActivityDetailResult>;
+public sealed record GetActivityDetailQuery(Guid ActivityId, string AthleteId) : IRequest<ActivityDetailResult>;
 
 public sealed record ActivityDetailResult(
     Guid Id,
@@ -33,6 +33,10 @@ public sealed class GetActivityDetailQueryHandler(
     {
         var activity = await importedActivityRepository.GetByIdAsync(request.ActivityId, cancellationToken)
             ?? throw new InvalidOperationException($"Activity {request.ActivityId} was not found.");
+        if (activity.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Activity {request.ActivityId} was not found.");
+        }
         var notes = await athleteNoteRepository.ListForParentAsync("Activity", request.ActivityId.ToString(), cancellationToken);
 
         return new ActivityDetailResult(

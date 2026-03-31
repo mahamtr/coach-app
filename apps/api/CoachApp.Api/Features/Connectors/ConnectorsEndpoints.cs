@@ -1,5 +1,6 @@
 using CoachApp.Api.Features;
 using CoachApp.Modules.Connectors.Application.ConnectorStatus;
+using CoachApp.Modules.Identity.Application.Services;
 using MediatR;
 using System.Net;
 
@@ -9,26 +10,82 @@ public static class ConnectorsEndpoints
 {
     public static IEndpointRouteBuilder MapConnectorsEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/connectors", async (ISender sender, CancellationToken cancellationToken) =>
-            Results.Ok(await sender.Send(new GetConnectorsQuery(DemoAthlete.Id), cancellationToken)));
+        app.MapGet("/api/connectors", async (HttpContext httpContext, ICurrentUserContext currentUserContext, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var currentUser = await currentUserContext.GetCurrentUserOrWriteUnauthorizedAsync(httpContext, cancellationToken);
+            if (currentUser is null)
+            {
+                return Results.Unauthorized();
+            }
 
-        app.MapPost("/api/connectors/garmin/login", async (StartGarminLoginRequest request, ISender sender, CancellationToken cancellationToken) =>
-            await Execute(async () => Results.Ok(await sender.Send(new StartGarminLoginCommand(DemoAthlete.Id, request.Email, request.Password, request.IsChinaAccount), cancellationToken))));
+            return Results.Ok(await sender.Send(new GetConnectorsQuery(currentUser.UserId, currentUser.AthleteId), cancellationToken));
+        });
 
-        app.MapPost("/api/connectors/garmin/mfa", async (CompleteGarminMfaRequest request, ISender sender, CancellationToken cancellationToken) =>
-            await Execute(async () => Results.Ok(await sender.Send(new CompleteGarminMfaCommand(DemoAthlete.Id, request.Code), cancellationToken))));
+        app.MapPost("/api/connectors/garmin/login", async (HttpContext httpContext, ICurrentUserContext currentUserContext, StartGarminLoginRequest request, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var currentUser = await currentUserContext.GetCurrentUserOrWriteUnauthorizedAsync(httpContext, cancellationToken);
+            if (currentUser is null)
+            {
+                return Results.Unauthorized();
+            }
 
-        app.MapPost("/api/connectors/garmin/backfill", async (ISender sender, CancellationToken cancellationToken) =>
-            await Execute(async () => Results.Ok(await sender.Send(new TriggerGarminBackfillCommand(DemoAthlete.Id), cancellationToken))));
+            return await Execute(async () => Results.Ok(await sender.Send(new StartGarminLoginCommand(currentUser.UserId, request.Email, request.Password, request.IsChinaAccount), cancellationToken)));
+        });
 
-        app.MapPost("/api/connectors/sync", async (ISender sender, CancellationToken cancellationToken) =>
-            await Execute(async () => Results.Ok(await sender.Send(new SyncConnectorCommand(DemoAthlete.Id), cancellationToken))));
+        app.MapPost("/api/connectors/garmin/mfa", async (HttpContext httpContext, ICurrentUserContext currentUserContext, CompleteGarminMfaRequest request, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var currentUser = await currentUserContext.GetCurrentUserOrWriteUnauthorizedAsync(httpContext, cancellationToken);
+            if (currentUser is null)
+            {
+                return Results.Unauthorized();
+            }
 
-        app.MapPost("/api/connectors/garmin/pause", async (SetGarminPausedRequest request, ISender sender, CancellationToken cancellationToken) =>
-            await Execute(async () => Results.Ok(await sender.Send(new SetGarminPausedCommand(DemoAthlete.Id, request.IsPaused), cancellationToken))));
+            return await Execute(async () => Results.Ok(await sender.Send(new CompleteGarminMfaCommand(currentUser.UserId, request.Code), cancellationToken)));
+        });
 
-        app.MapPost("/api/connectors/publishing/{id:guid}/retry", async (Guid id, ISender sender, CancellationToken cancellationToken) =>
-            await Execute(async () => Results.Ok(await sender.Send(new RetryPublishingJobCommand(id), cancellationToken))));
+        app.MapPost("/api/connectors/garmin/backfill", async (HttpContext httpContext, ICurrentUserContext currentUserContext, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var currentUser = await currentUserContext.GetCurrentUserOrWriteUnauthorizedAsync(httpContext, cancellationToken);
+            if (currentUser is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            return await Execute(async () => Results.Ok(await sender.Send(new TriggerGarminBackfillCommand(currentUser.UserId), cancellationToken)));
+        });
+
+        app.MapPost("/api/connectors/sync", async (HttpContext httpContext, ICurrentUserContext currentUserContext, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var currentUser = await currentUserContext.GetCurrentUserOrWriteUnauthorizedAsync(httpContext, cancellationToken);
+            if (currentUser is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            return await Execute(async () => Results.Ok(await sender.Send(new SyncConnectorCommand(currentUser.UserId), cancellationToken)));
+        });
+
+        app.MapPost("/api/connectors/garmin/pause", async (HttpContext httpContext, ICurrentUserContext currentUserContext, SetGarminPausedRequest request, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var currentUser = await currentUserContext.GetCurrentUserOrWriteUnauthorizedAsync(httpContext, cancellationToken);
+            if (currentUser is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            return await Execute(async () => Results.Ok(await sender.Send(new SetGarminPausedCommand(currentUser.UserId, request.IsPaused), cancellationToken)));
+        });
+
+        app.MapPost("/api/connectors/publishing/{id:guid}/retry", async (Guid id, HttpContext httpContext, ICurrentUserContext currentUserContext, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var currentUser = await currentUserContext.GetCurrentUserOrWriteUnauthorizedAsync(httpContext, cancellationToken);
+            if (currentUser is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            return await Execute(async () => Results.Ok(await sender.Send(new RetryPublishingJobCommand(id, currentUser.UserId), cancellationToken)));
+        });
 
         return app;
     }

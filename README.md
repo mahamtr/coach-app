@@ -41,7 +41,7 @@ On top of that base, the app adds:
 
 ### 1. Connect Athlete Data
 
-An athlete connects Garmin first. Later we can add additional connectors such as nutrition providers, other training platforms, wearables, or health systems.
+Each app user creates their own account first, then connects Garmin. Later we can add additional connectors such as nutrition providers, other training platforms, wearables, or health systems.
 
 ### 2. Build Planner Context
 
@@ -86,6 +86,18 @@ The current implementation uses Garmin Connect private endpoints modeled after t
 
 The connector currently stores Garmin session/token material in the app database for development velocity.
 TODO: harden secrets-at-rest and broader compliance handling before wider production rollout.
+
+## Identity And Tenancy
+
+The API is now user-scoped rather than centered on a shared demo athlete.
+
+- each mobile app user has their own local app user record
+- each user is isolated from every other user's athlete, connector, plan, analytics, and publishing data
+- the current placeholder auth flow is local email/password plus opaque bearer sessions stored in PostgreSQL
+- the auth shape is intentionally temporary and designed to be replaced by Supabase-issued bearer tokens later
+- athlete profiles are created on first successful Garmin connection, not at signup
+
+`AthleteId` remains the internal tenant boundary across imported data and analytics, but it is owned by the app and linked to the signed-in user. Garmin external ids are persisted for reconciliation only.
 
 Inbound use cases:
 
@@ -152,7 +164,7 @@ Those are ingestion and application concerns, not just tool-calling concerns.
 
 The current Garmin implementation is designed around these constraints:
 
-- one Garmin account per athlete in v1
+- one Garmin account per signed-in user in v1
 - one-year bounded backfill by default
 - incremental hourly polling for recent activities and trailing wellness days
 - chat and planning read only from canonical storage, never directly from Garmin
@@ -426,8 +438,9 @@ UI and API scaffolding should bind to canonical app contracts, not raw Garmin pa
 Notes:
 
 - The UI container runs `expo start --tunnel`, so the QR code is intended for device testing through Expo Go.
-- The API seeds demo athlete data on startup when `SEED_DEMO_DATA=true`.
-- The demo stack resets and recreates the seeded database on startup when `SEED_RESET_DATABASE=true`.
+- The API uses EF Core code-first migrations for schema lifecycle in normal startup.
+- Demo data is opt-in only when `SEED_DEMO_DATA=true`.
+- Normal startup does not create a shared demo athlete automatically.
 - Garmin and OpenAI credentials remain unset until you provide them in `.env`.
 
 ## Validation

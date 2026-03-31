@@ -20,7 +20,7 @@ public sealed class ListChatThreadsQueryHandler(
     }
 }
 
-public sealed record GetChatThreadQuery(Guid ThreadId) : IRequest<ChatThreadDetailResult>;
+public sealed record GetChatThreadQuery(Guid ThreadId, string AthleteId) : IRequest<ChatThreadDetailResult>;
 
 public sealed record ChatThreadDetailResult(Guid Id, string Title, IReadOnlyList<ChatMessageResult> Messages);
 
@@ -40,6 +40,10 @@ public sealed class GetChatThreadQueryHandler(
     {
         var thread = await chatThreadRepository.GetByIdAsync(request.ThreadId, cancellationToken)
             ?? throw new InvalidOperationException($"Chat thread {request.ThreadId} was not found.");
+        if (thread.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Chat thread {request.ThreadId} was not found.");
+        }
         var messages = await chatMessageRepository.ListForThreadAsync(request.ThreadId.ToString(), cancellationToken);
         return new ChatThreadDetailResult(
             thread.Id,
@@ -70,6 +74,10 @@ public sealed class CreateChatMessageCommandHandler(
     {
         var thread = await chatThreadRepository.GetByIdAsync(request.ThreadId, cancellationToken)
             ?? throw new InvalidOperationException($"Chat thread {request.ThreadId} was not found.");
+        if (thread.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Chat thread {request.ThreadId} was not found.");
+        }
 
         await chatMessageRepository.AddAsync(new ChatMessage
         {

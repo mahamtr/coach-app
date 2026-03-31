@@ -10,6 +10,8 @@ namespace CoachApp.Api.Tests;
 
 public sealed class PlanningQueryAndCommandTests
 {
+    private const string AthleteId = "athlete-demo";
+
     [Fact]
     public async Task GetPlanningWeek_ReturnsCurrentPlanVersionsAndWorkouts()
     {
@@ -18,7 +20,7 @@ public sealed class PlanningQueryAndCommandTests
             new WeeklyPlanRepository(dbContext),
             new PlannedWorkoutRepository(dbContext));
 
-        var result = await handler.Handle(new GetPlanningWeekQuery("athlete-demo"), CancellationToken.None);
+        var result = await handler.Handle(new GetPlanningWeekQuery(AthleteId), CancellationToken.None);
 
         result.Current.Version.Should().Be(2);
         result.Current.IsApproved.Should().BeFalse();
@@ -36,12 +38,12 @@ public sealed class PlanningQueryAndCommandTests
             new EfRepository<PublishingJob, Guid>(dbContext),
             new EfUnitOfWork(dbContext));
 
-        var result = await handler.Handle(new ApproveWeeklyPlanCommand("athlete-demo"), CancellationToken.None);
+        var result = await handler.Handle(new ApproveWeeklyPlanCommand(AthleteId), CancellationToken.None);
 
         result.Status.Should().Be("Approved");
         result.IsApproved.Should().BeTrue();
 
-        var current = await new WeeklyPlanRepository(dbContext).GetCurrentForAthleteAsync("athlete-demo", CancellationToken.None);
+        var current = await new WeeklyPlanRepository(dbContext).GetCurrentForAthleteAsync(AthleteId, CancellationToken.None);
         current.Status.Should().Be("Approved");
         current.IsApproved.Should().BeTrue();
 

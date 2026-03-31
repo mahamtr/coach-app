@@ -147,7 +147,8 @@ internal sealed class GarminPrivateApiClient
                 : new Dictionary<string, string> { ["mfa_token"] = account.MfaToken },
             cancellationToken);
 
-        var token = await ParseJsonAsync(response, cancellationToken);
+        var token = await ParseJsonAsync(response, cancellationToken)
+            ?? throw new InvalidOperationException("Garmin token refresh did not return a token payload.");
         ApplyOAuth2Tokens(account, token);
     }
 
@@ -360,7 +361,8 @@ internal sealed class GarminPrivateApiClient
                 ? new Dictionary<string, string> { ["audience"] = AndroidAudience }
                 : new Dictionary<string, string> { ["audience"] = AndroidAudience, ["mfa_token"] = mfaToken },
             cancellationToken);
-        var oauth2Token = await ParseJsonAsync(exchangeResponse, cancellationToken);
+        var oauth2Token = await ParseJsonAsync(exchangeResponse, cancellationToken)
+            ?? throw new InvalidOperationException("Garmin OAuth2 exchange did not return a token payload.");
 
         var temporaryAccount = new GarminConnectorAccount
         {

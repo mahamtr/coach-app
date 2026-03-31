@@ -1,5 +1,6 @@
 using CoachApp.Api.Features.Activities;
 using CoachApp.Api.Features.Analytics;
+using CoachApp.Api.Features.Auth;
 using CoachApp.Api.Features.Availability;
 using CoachApp.Api.Features.Calendar;
 using CoachApp.Api.Features.Chat;
@@ -73,6 +74,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
 
 builder.Services.AddScoped<SeedDataService>();
 builder.Services.AddCoachAppPersistence();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<DeterministicChatReplyService>();
 builder.Services.AddScoped<GarminBackgroundJobs>();
 builder.Services.AddMediatR(config => config.RegisterServicesFromAssemblies(
@@ -106,6 +108,12 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (!app.Environment.IsEnvironment("Testing"))
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+
     var seeder = scope.ServiceProvider.GetRequiredService<SeedDataService>();
     await seeder.SeedAsync();
 }
@@ -114,8 +122,8 @@ if (!app.Environment.IsEnvironment("Testing"))
 {
     var recurringJobs = app.Services.GetRequiredService<IRecurringJobManager>();
     recurringJobs.AddOrUpdate<GarminBackgroundJobs>(
-        "garmin-incremental-demo-athlete",
-        job => job.RunIncrementalDemoAthleteSync(CancellationToken.None),
+        "garmin-incremental-all-users",
+        job => job.RunIncrementalAllUsersSync(CancellationToken.None),
         "0 * * * *");
 }
 
@@ -134,6 +142,7 @@ app.MapGet("/health", () => Results.Ok(new
     utc = DateTimeOffset.UtcNow
 }));
 
+app.MapAuthEndpoints();
 app.MapDashboardEndpoints();
 app.MapCalendarEndpoints();
 app.MapWorkoutEndpoints();

@@ -8,4 +8,10 @@ public interface IImportedActivityRepository : IGenericRepository<ImportedActivi
         string athleteId,
         IReadOnlyCollection<string> plannedWorkoutIds,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ImportedActivity>> ListForAthleteInDateRangeAsync(
+        string athleteId,
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken = default);
 }

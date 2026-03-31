@@ -411,6 +411,8 @@ function AgendaDayCard({
 }) {
   const visibleWorkouts = day.workouts.slice(0, limit);
   const remainingWorkouts = Math.max(day.workouts.length - visibleWorkouts.length, 0);
+  const visibleActivities = day.activities.slice(0, limit);
+  const remainingActivities = Math.max(day.activities.length - visibleActivities.length, 0);
 
   return (
     <Pressable
@@ -446,7 +448,7 @@ function AgendaDayCard({
       ) : null}
 
       <View style={styles.workoutStack}>
-        {visibleWorkouts.length === 0 ? (
+        {visibleWorkouts.length === 0 && visibleActivities.length === 0 ? (
           <View style={styles.restCard}>
             <Text style={styles.restLabel}>Rest / open day</Text>
           </View>
@@ -464,6 +466,20 @@ function AgendaDayCard({
         )}
         {remainingWorkouts > 0 ? <Text style={styles.moreText}>+{remainingWorkouts} more</Text> : null}
       </View>
+
+      {visibleActivities.length ? (
+        <View style={styles.activityStack}>
+          {visibleActivities.map((activity) => (
+            <ActivityChip
+              key={String(activity.id)}
+              activity={activity}
+              compact={compact}
+              onOpenActivity={onOpenActivity}
+            />
+          ))}
+          {remainingActivities > 0 ? <Text style={styles.moreText}>+{remainingActivities} more activities</Text> : null}
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -493,7 +509,7 @@ function DayColumn({ day, compact, moveSelection, onMoveSelection, onMoveToDay, 
       ) : null}
 
       <View style={styles.workoutStack}>
-        {day.workouts.length === 0 ? (
+        {day.workouts.length === 0 && day.activities.length === 0 ? (
           <View style={styles.restCard}>
             <Text style={styles.restLabel}>Rest / open day</Text>
           </View>
@@ -510,6 +526,19 @@ function DayColumn({ day, compact, moveSelection, onMoveSelection, onMoveToDay, 
           ))
         )}
       </View>
+
+      {day.activities.length ? (
+        <View style={styles.activityStack}>
+          {day.activities.map((activity) => (
+            <ActivityChip
+              key={String(activity.id)}
+              activity={activity}
+              compact={compact}
+              onOpenActivity={onOpenActivity}
+            />
+          ))}
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -540,6 +569,17 @@ function MonthCell({ cell, compact, moveSelection, onMoveSelection, onMoveToDay,
         {cell.workouts.length > (compact ? 2 : 4) ? (
           <Text style={styles.moreText}>+{cell.workouts.length - (compact ? 2 : 4)} more</Text>
         ) : null}
+        {cell.activities.slice(0, compact ? 1 : 2).map((activity) => (
+          <ActivityChip
+            key={String(activity.id)}
+            activity={activity}
+            compact
+            onOpenActivity={onOpenActivity}
+          />
+        ))}
+        {cell.activities.length > (compact ? 1 : 2) ? (
+          <Text style={styles.moreText}>+{cell.activities.length - (compact ? 1 : 2)} more activities</Text>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -567,6 +607,26 @@ function WorkoutChip({ workout, compact, onMoveSelection, onOpenWorkout, onOpenA
         <Text style={styles.moveChipLabel}>Move</Text>
       </Pressable>
     </View>
+  );
+}
+
+function ActivityChip({ activity, compact, onOpenActivity }) {
+  return (
+    <Pressable
+      onPress={() => onOpenActivity(String(activity.id))}
+      style={({ pressed }) => [styles.activityCard, compact && styles.activityCardCompact, pressed && styles.pressed]}
+    >
+      <Text style={styles.activitySport}>{activity.sport}</Text>
+      <Text style={styles.activityTitle} numberOfLines={compact ? 1 : 2}>{activity.title}</Text>
+      {!compact ? (
+        <Text style={styles.activitySubtitle}>
+          {formatDuration(activity.durationSeconds)} · {formatDistance(activity.distanceMeters)}
+        </Text>
+      ) : null}
+      <Text style={[styles.activityStatus, activity.isMatchedToPlannedWorkout && styles.activityMatched]}>
+        {activity.isMatchedToPlannedWorkout ? 'Matched activity' : 'Imported activity'}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -610,11 +670,33 @@ function filterDay(day, { sportFilter, statusFilter }) {
     return sportOk && statusOk;
   });
 
+  const activities = (day.activities ?? []).filter((activity) => {
+    const sportOk = sportFilter === 'All' || activity.sport === sportFilter;
+    const statusValue = 'Completed';
+    const statusOk = statusFilter === 'All' || statusFilter === statusValue;
+    return sportOk && statusOk;
+  });
+
   return {
     ...day,
     workouts,
+    activities,
     totalPlannedLoad: workouts.reduce((sum, workout) => sum + workout.plannedLoad, 0),
   };
+}
+
+function formatDuration(totalSeconds) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.round((totalSeconds % 3600) / 60);
+  if (hours <= 0) {
+    return `${minutes} min`;
+  }
+
+  return `${hours}h ${minutes}m`;
+}
+
+function formatDistance(distanceMeters) {
+  return `${(distanceMeters / 1000).toFixed(1)} km`;
 }
 
 function buildSummaryStrip(weekData, monthData, viewMode) {
@@ -932,6 +1014,9 @@ const styles = StyleSheet.create({
   workoutStack: {
     gap: 10,
   },
+  activityStack: {
+    gap: 8,
+  },
   restCard: {
     backgroundColor: '#0f172a',
     borderRadius: 18,
@@ -991,6 +1076,40 @@ const styles = StyleSheet.create({
     color: '#d1d5db',
     fontSize: 11,
     fontWeight: '700',
+  },
+  activityCard: {
+    backgroundColor: '#162033',
+    borderRadius: 18,
+    padding: 10,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: '#22304b',
+  },
+  activityCardCompact: {
+    padding: 8,
+  },
+  activitySport: {
+    color: '#93c5fd',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+  },
+  activityTitle: {
+    color: '#eff6ff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  activitySubtitle: {
+    color: '#bfdbfe',
+    fontSize: 12,
+  },
+  activityStatus: {
+    color: '#93c5fd',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  activityMatched: {
+    color: '#34d399',
   },
   monthShell: {
     gap: 12,

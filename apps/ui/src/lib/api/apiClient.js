@@ -1,7 +1,19 @@
 import { API_BASE_URL } from '../config/env';
 
+let accessToken = null;
+
+function buildError(message, status) {
+  const error = new Error(message);
+  error.status = status;
+  return error;
+}
+
 async function request(method, path, body) {
   const headers = {};
+
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
 
   if (body) {
     headers['Content-Type'] = 'application/json';
@@ -15,7 +27,7 @@ async function request(method, path, body) {
 
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(text || `Request failed with status ${response.status}`);
+    throw buildError(text || `Request failed with status ${response.status}`, response.status);
   }
 
   if (response.status === 204) {
@@ -26,6 +38,9 @@ async function request(method, path, body) {
 }
 
 export const apiClient = {
+  setAccessToken(token) {
+    accessToken = token || null;
+  },
   get(path) {
     return request('GET', path);
   },

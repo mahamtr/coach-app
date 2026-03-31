@@ -1,3 +1,4 @@
+using CoachApp.Modules.Activities;
 using CoachApp.Modules.Activities.Application.Repositories;
 using CoachApp.Modules.Planning.Application.Repositories;
 using MediatR;
@@ -20,7 +21,8 @@ public sealed record CalendarWeekDayResult(
     int AvailableMinutes,
     string AvailabilityWindow,
     IReadOnlyList<CalendarDayEventResult> Events,
-    IReadOnlyList<CalendarDayWorkoutResult> Workouts);
+    IReadOnlyList<CalendarDayWorkoutResult> Workouts,
+    IReadOnlyList<CalendarDayActivityResult> Activities);
 
 public sealed record CalendarDayWorkoutResult(
     Guid Id,
@@ -32,6 +34,16 @@ public sealed record CalendarDayWorkoutResult(
     string ZoneFocus,
     string PublishingState,
     Guid? CompletedActivityId);
+
+public sealed record CalendarDayActivityResult(
+    Guid Id,
+    string Title,
+    string Sport,
+    DateTimeOffset StartedUtc,
+    int DurationSeconds,
+    decimal DistanceMeters,
+    bool IsMatchedToPlannedWorkout,
+    Guid? PlannedWorkoutId);
 
 public sealed record CalendarDayEventResult(Guid Id, string Title, string Priority);
 
@@ -48,6 +60,22 @@ public sealed class GetCalendarWeekQueryHandler(
             ? StartOfWeek(DateOnly.FromDateTime(DateTime.UtcNow))
             : DateOnly.Parse(request.WeekStart);
 
+        if (string.IsNullOrWhiteSpace(request.AthleteId))
+        {
+            return new CalendarWeekResult(
+                requestedWeek.ToString("yyyy-MM-dd"),
+                $"Build Week · {requestedWeek:MMM d} to {requestedWeek.AddDays(6):MMM d}",
+                0,
+                0,
+                Enumerable.Range(0, 7)
+                    .Select(offset =>
+                    {
+                        var day = requestedWeek.AddDays(offset);
+                        return new CalendarWeekDayResult(day.ToString("yyyy-MM-dd"), day.DayOfWeek.ToString()[..3].ToUpperInvariant(), 0, 0, "Unavailable", [], [], []);
+                    })
+                    .ToList());
+        }
+
         var currentPlan = await weeklyPlanRepository.GetCurrentForAthleteAsync(request.AthleteId, cancellationToken);
         var workouts = await plannedWorkoutRepository.ListForAthleteInDateRangeAsync(
             request.AthleteId,
@@ -55,10 +83,10 @@ public sealed class GetCalendarWeekQueryHandler(
             requestedWeek,
             requestedWeek.AddDays(6),
             cancellationToken);
-        var workoutIds = workouts.Select(x => x.Id.ToString()).ToArray();
-        var activities = await importedActivityRepository.ListForAthleteAndPlannedWorkoutIdsAsync(
+        var activities = await importedActivityRepository.ListForAthleteInDateRangeAsync(
             request.AthleteId,
-            workoutIds,
+            requestedWeek,
+            requestedWeek.AddDays(6),
             cancellationToken);
         var events = await athleteEventRepository.ListForAthleteInDateRangeAsync(
             request.AthleteId,
@@ -85,6 +113,18 @@ public sealed class GetCalendarWeekQueryHandler(
                         x.PublishingState,
                         activities.FirstOrDefault(a => a.PlannedWorkoutId == x.Id.ToString())?.Id))
                     .ToList();
+                var dayActivities = activities
+                    .Where(x => GetActivityDay(x) == day)
+                    .Select(x => new CalendarDayActivityResult(
+                        x.Id,
+                        x.Title,
+                        x.Sport,
+                        x.StartedUtc,
+                        x.DurationSeconds,
+                        x.DistanceMeters,
+                        !string.IsNullOrWhiteSpace(x.PlannedWorkoutId),
+                        Guid.TryParse(x.PlannedWorkoutId, out var plannedWorkoutId) ? plannedWorkoutId : null))
+                    .ToList();
                 var dayEvents = events
                     .Where(x => x.EventDate == day)
                     .Select(x => new CalendarDayEventResult(x.Id, x.Title, x.Priority))
@@ -98,7 +138,8 @@ public sealed class GetCalendarWeekQueryHandler(
                     dayAvailability?.AvailableMinutes ?? 0,
                     dayAvailability?.WindowLabel ?? "Unavailable",
                     dayEvents,
-                    dayWorkouts);
+                    dayWorkouts,
+                    dayActivities);
             })
             .ToList();
 
@@ -114,6 +155,11 @@ public sealed class GetCalendarWeekQueryHandler(
     {
         var diff = ((int)today.DayOfWeek + 6) % 7;
         return today.AddDays(-diff);
+    }
+
+    private static DateOnly GetActivityDay(ImportedActivity activity)
+    {
+        return DateOnly.FromDateTime((activity.StartedLocal ?? activity.StartedUtc).DateTime);
     }
 }
 
@@ -136,7 +182,8 @@ public sealed record CalendarMonthCellResult(
     int TotalPlannedLoad,
     int EventCount,
     IReadOnlyList<CalendarMonthWorkoutResult> Workouts,
-    IReadOnlyList<CalendarDayEventResult> Events);
+    IReadOnlyList<CalendarDayEventResult> Events,
+    IReadOnlyList<CalendarMonthActivityResult> Activities);
 
 public sealed record CalendarMonthWorkoutResult(
     Guid Id,
@@ -145,6 +192,12 @@ public sealed record CalendarMonthWorkoutResult(
     string Status,
     int PlannedLoad,
     Guid? CompletedActivityId);
+
+public sealed record CalendarMonthActivityResult(
+    Guid Id,
+    string Title,
+    string Sport,
+    bool IsMatchedToPlannedWorkout);
 
 public sealed class GetCalendarMonthQueryHandler(
     IWeeklyPlanRepository weeklyPlanRepository,
@@ -160,6 +213,34 @@ public sealed class GetCalendarMonthQueryHandler(
             : DateOnly.Parse(request.MonthStart);
         requestedMonth = new DateOnly(requestedMonth.Year, requestedMonth.Month, 1);
 
+        if (string.IsNullOrWhiteSpace(request.AthleteId))
+        {
+            var gridStartEmpty = StartOfWeek(requestedMonth);
+            var emptyCells = Enumerable.Range(0, 42)
+                .Select(offset =>
+                {
+                    var day = gridStartEmpty.AddDays(offset);
+                    return new CalendarMonthCellResult(day.ToString("yyyy-MM-dd"), day.Day, day.Month == requestedMonth.Month, 0, 0, 0, [], [], []);
+                })
+                .ToList();
+
+            var emptyWeeklySummaries = Enumerable.Range(0, 6)
+                .Select(index =>
+                {
+                    var start = gridStartEmpty.AddDays(index * 7);
+                    var end = start.AddDays(6);
+                    return new CalendarMonthWeeklySummaryResult(start.ToString("yyyy-MM-dd"), $"{start:MMM d} - {end:MMM d}", 0, 0);
+                })
+                .ToList();
+
+            return new CalendarMonthResult(
+                requestedMonth.ToString("yyyy-MM-dd"),
+                $"{requestedMonth:MMMM yyyy}",
+                gridStartEmpty.ToString("yyyy-MM-dd"),
+                emptyWeeklySummaries,
+                emptyCells);
+        }
+
         var currentPlan = await weeklyPlanRepository.GetCurrentForAthleteAsync(request.AthleteId, cancellationToken);
         var gridStart = StartOfWeek(requestedMonth);
         var gridEnd = gridStart.AddDays(41);
@@ -169,10 +250,10 @@ public sealed class GetCalendarMonthQueryHandler(
             gridStart,
             gridEnd,
             cancellationToken);
-        var workoutIds = workouts.Select(x => x.Id.ToString()).ToArray();
-        var activities = await importedActivityRepository.ListForAthleteAndPlannedWorkoutIdsAsync(
+        var activities = await importedActivityRepository.ListForAthleteInDateRangeAsync(
             request.AthleteId,
-            workoutIds,
+            gridStart,
+            gridEnd,
             cancellationToken);
         var events = await athleteEventRepository.ListForAthleteInDateRangeAsync(
             request.AthleteId,
@@ -187,6 +268,7 @@ public sealed class GetCalendarMonthQueryHandler(
                 var day = gridStart.AddDays(offset);
                 var dayName = day.DayOfWeek.ToString();
                 var dayWorkouts = workouts.Where(x => DateOnly.FromDateTime(x.ScheduledUtc.UtcDateTime) == day).ToList();
+                var dayActivities = activities.Where(x => GetActivityDay(x) == day).ToList();
                 var dayEvents = events.Where(x => x.EventDate == day).ToList();
                 var available = availability.FirstOrDefault(x => x.DayOfWeek == dayName);
 
@@ -205,7 +287,13 @@ public sealed class GetCalendarMonthQueryHandler(
                         x.PlannedLoad,
                         activities.FirstOrDefault(a => a.PlannedWorkoutId == x.Id.ToString())?.Id))
                     .ToList(),
-                    dayEvents.Select(x => new CalendarDayEventResult(x.Id, x.Title, x.Priority)).ToList());
+                    dayEvents.Select(x => new CalendarDayEventResult(x.Id, x.Title, x.Priority)).ToList(),
+                    dayActivities.Select(x => new CalendarMonthActivityResult(
+                        x.Id,
+                        x.Title,
+                        x.Sport,
+                        !string.IsNullOrWhiteSpace(x.PlannedWorkoutId)))
+                    .ToList());
             })
             .ToList();
 
@@ -242,5 +330,10 @@ public sealed class GetCalendarMonthQueryHandler(
     {
         var diff = ((int)today.DayOfWeek + 6) % 7;
         return today.AddDays(-diff);
+    }
+
+    private static DateOnly GetActivityDay(ImportedActivity activity)
+    {
+        return DateOnly.FromDateTime((activity.StartedLocal ?? activity.StartedUtc).DateTime);
     }
 }

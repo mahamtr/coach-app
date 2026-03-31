@@ -14,6 +14,9 @@ namespace CoachApp.Api.Tests;
 
 public sealed class RemainingModuleHandlerTests
 {
+    private static readonly Guid DemoUserId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+    private const string AthleteId = "athlete-demo";
+
     [Fact]
     public async Task GetCalendarWeek_ReturnsSevenDaysAndCompletedSessions()
     {
@@ -25,7 +28,7 @@ public sealed class RemainingModuleHandlerTests
             new AthleteEventRepository(dbContext),
             new AvailabilityBlockRepository(dbContext));
 
-        var result = await handler.Handle(new GetCalendarWeekQuery("athlete-demo", null), CancellationToken.None);
+        var result = await handler.Handle(new GetCalendarWeekQuery(AthleteId, null), CancellationToken.None);
 
         result.Days.Should().HaveCount(7);
         result.TotalCompletedSessions.Should().Be(3);
@@ -41,7 +44,7 @@ public sealed class RemainingModuleHandlerTests
             new ImportedActivityRepository(dbContext),
             new AthleteNoteRepository(dbContext));
 
-        var result = await handler.Handle(new GetActivityDetailQuery(activityId), CancellationToken.None);
+        var result = await handler.Handle(new GetActivityDetailQuery(activityId, AthleteId), CancellationToken.None);
 
         result.Id.Should().Be(activityId);
         result.Notes.Should().NotBeEmpty();
@@ -59,7 +62,7 @@ public sealed class RemainingModuleHandlerTests
             new DeterministicChatReplyService(),
             new EfUnitOfWork(dbContext));
 
-        var result = await handler.Handle(new CreateChatMessageCommand(threadId, "athlete-demo", "Why is my readiness low?"), CancellationToken.None);
+        var result = await handler.Handle(new CreateChatMessageCommand(threadId, AthleteId, "Why is my readiness low?"), CancellationToken.None);
 
         result.Content.Should().Contain("Readiness");
         dbContext.ChatMessages.Count(x => x.ChatThreadId == threadId.ToString()).Should().Be(4);
@@ -74,7 +77,7 @@ public sealed class RemainingModuleHandlerTests
             new SyncJobRepository(dbContext),
             new PublishingJobRepository(dbContext));
 
-        var result = await handler.Handle(new GetConnectorsQuery("athlete-demo"), CancellationToken.None);
+        var result = await handler.Handle(new GetConnectorsQuery(DemoUserId, AthleteId), CancellationToken.None);
 
         result.Connectors.Should().ContainSingle();
         result.Publishing.Should().HaveCount(2);
@@ -89,7 +92,7 @@ public sealed class RemainingModuleHandlerTests
             new EfUnitOfWork(dbContext));
 
         var result = await handler.Handle(
-            new UpdateProfileCommand("athlete-demo", "Taylor", "New goal", "Updated bio", "Imperial"),
+            new UpdateProfileCommand(AthleteId, "Taylor", "New goal", "Updated bio", "Imperial"),
             CancellationToken.None);
 
         result.DisplayName.Should().Be("Taylor");

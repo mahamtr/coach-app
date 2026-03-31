@@ -1,10 +1,13 @@
 using CoachApp.Infrastructure.Persistence;
+using CoachApp.Infrastructure.Auth;
 using CoachApp.Modules.Analytics.Application.Repositories;
 using CoachApp.Modules.AI.Application.Repositories;
 using CoachApp.Modules.Activities.Application.Repositories;
 using CoachApp.Modules.Connectors.Application.Repositories;
 using CoachApp.Modules.Connectors.Application.Services;
+using CoachApp.Modules.Identity.Application.Auth;
 using CoachApp.Modules.Identity.Application.Repositories;
+using CoachApp.Modules.Identity.Application.Services;
 using CoachApp.Modules.Ingestion.Application.Repositories;
 using CoachApp.Modules.Planning.Application.Repositories;
 using CoachApp.Modules.Publishing.Application.Repositories;
@@ -20,6 +23,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped(typeof(IGenericRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<IAppUserRepository, AppUserRepository>();
+        services.AddScoped<IAppUserSessionRepository, AppUserSessionRepository>();
         services.AddScoped<IAthleteProfileRepository, AthleteProfileRepository>();
         services.AddScoped<IAthleteAnalyticsSnapshotRepository, AthleteAnalyticsSnapshotRepository>();
         services.AddScoped<ISyncJobRepository, SyncJobRepository>();
@@ -36,6 +41,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IConstraintNoteRepository, ConstraintNoteRepository>();
         services.AddScoped<IPublishingJobRepository, PublishingJobRepository>();
         services.AddScoped<IGarminConnectorService, GarminConnectorService>();
+        services.AddScoped<ICurrentUserContext, CurrentUserContext>();
+        services.AddScoped<IUserAthleteResolver, UserAthleteResolver>();
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ISessionTokenService, SessionTokenService>();
 
         return services;
     }

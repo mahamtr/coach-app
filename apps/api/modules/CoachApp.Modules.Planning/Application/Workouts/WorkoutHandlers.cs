@@ -6,7 +6,7 @@ using MediatR;
 
 namespace CoachApp.Modules.Planning.Application.Workouts;
 
-public sealed record GetWorkoutDetailQuery(Guid WorkoutId) : IRequest<WorkoutDetailResult>;
+public sealed record GetWorkoutDetailQuery(Guid WorkoutId, string AthleteId) : IRequest<WorkoutDetailResult>;
 
 public sealed record WorkoutDetailResult(
     Guid Id,
@@ -31,6 +31,10 @@ public sealed class GetWorkoutDetailQueryHandler(
     {
         var workout = await plannedWorkoutRepository.GetByIdAsync(request.WorkoutId, cancellationToken)
             ?? throw new InvalidOperationException($"Workout {request.WorkoutId} was not found.");
+        if (workout.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Workout {request.WorkoutId} was not found.");
+        }
         var notes = await athleteNoteRepository.ListForParentAsync("Workout", request.WorkoutId.ToString(), cancellationToken);
 
         return new WorkoutDetailResult(
@@ -48,7 +52,7 @@ public sealed class GetWorkoutDetailQueryHandler(
     }
 }
 
-public sealed record MoveWorkoutCommand(Guid WorkoutId, string TargetDate) : IRequest<MoveWorkoutResult>;
+public sealed record MoveWorkoutCommand(Guid WorkoutId, string AthleteId, string TargetDate) : IRequest<MoveWorkoutResult>;
 
 public sealed record MoveWorkoutResult(Guid Id, DateTimeOffset ScheduledUtc);
 
@@ -60,6 +64,10 @@ public sealed class MoveWorkoutCommandHandler(
     {
         var workout = await plannedWorkoutRepository.GetByIdAsync(request.WorkoutId, cancellationToken)
             ?? throw new InvalidOperationException($"Workout {request.WorkoutId} was not found.");
+        if (workout.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Workout {request.WorkoutId} was not found.");
+        }
         var newDate = DateOnly.Parse(request.TargetDate);
         workout.ScheduledUtc = newDate.ToDateTime(TimeOnly.FromTimeSpan(TimeSpan.FromHours(6)), DateTimeKind.Utc);
         workout.UpdatedUtc = DateTimeOffset.UtcNow;
@@ -82,6 +90,10 @@ public sealed class PublishWorkoutCommandHandler(
     {
         var workout = await plannedWorkoutRepository.GetByIdAsync(request.WorkoutId, cancellationToken)
             ?? throw new InvalidOperationException($"Workout {request.WorkoutId} was not found.");
+        if (workout.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Workout {request.WorkoutId} was not found.");
+        }
         workout.PublishingState = "Queued";
         workout.UpdatedUtc = DateTimeOffset.UtcNow;
 

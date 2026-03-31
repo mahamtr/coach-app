@@ -29,7 +29,7 @@ public sealed class GetAvailabilityQueryHandler(
     }
 }
 
-public sealed record UpdateAvailabilityCommand(Guid BlockId, int AvailableMinutes, string WindowLabel) : IRequest<AvailabilityBlockResult>;
+public sealed record UpdateAvailabilityCommand(Guid BlockId, string AthleteId, int AvailableMinutes, string WindowLabel) : IRequest<AvailabilityBlockResult>;
 
 public sealed class UpdateAvailabilityCommandHandler(
     IAvailabilityBlockRepository availabilityBlockRepository,
@@ -39,6 +39,10 @@ public sealed class UpdateAvailabilityCommandHandler(
     {
         var block = await availabilityBlockRepository.GetByIdAsync(request.BlockId, cancellationToken)
             ?? throw new InvalidOperationException($"Availability block {request.BlockId} was not found.");
+        if (block.AthleteId != request.AthleteId)
+        {
+            throw new InvalidOperationException($"Availability block {request.BlockId} was not found.");
+        }
         block.AvailableMinutes = request.AvailableMinutes;
         block.WindowLabel = request.WindowLabel;
         block.UpdatedUtc = DateTimeOffset.UtcNow;

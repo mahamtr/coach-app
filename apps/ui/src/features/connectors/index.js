@@ -24,7 +24,7 @@ export function ConnectorsScreen() {
           <SecondaryRow
             key={String(connector.id)}
             label={`${connector.connector} · ${connector.status}`}
-            value={`${new Date(connector.lastSuccessfulSyncUtc).toLocaleString()} · ${connector.capabilitySummary}`}
+            value={`${connector.lastSuccessfulSyncUtc ? new Date(connector.lastSuccessfulSyncUtc).toLocaleString() : 'No successful sync yet'} · ${connector.capabilitySummary}`}
           />
         ))}
         <View style={uiStyles.actions}>

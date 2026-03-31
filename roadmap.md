@@ -15,6 +15,7 @@ This roadmap turns the current product direction into an ordered implementation 
    - object/blob storage strategy
    - migrations
    - background job infrastructure
+5. Replace startup schema bootstrapping with EF Core code-first migrations.
 
 ## Phase 2. Core Domain Model
 
@@ -22,6 +23,8 @@ This roadmap turns the current product direction into an ordered implementation 
    - users
    - athletes
    - auth skeleton
+   - per-user tenancy resolution
+   - future Supabase bearer-token integration seam
 2. Implement `Planning` foundations:
    - goals
    - events
@@ -49,6 +52,8 @@ This roadmap turns the current product direction into an ordered implementation 
 ## Phase 4. Garmin Integration
 
 1. Implement Garmin account connection flow.
+   - link Garmin to the signed-in app user
+   - create athlete profile on first successful Garmin connect
 2. Ingest Garmin wellness data into typed canonical models plus compact app-facing summaries.
 3. Ingest Garmin activity data into Garmin-fidelity canonical headers plus typed sub-entities.
 4. Store a single retained source file per activity:
